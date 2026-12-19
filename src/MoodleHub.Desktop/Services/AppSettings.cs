@@ -8,5 +8,7 @@ namespace MoodleHub.Desktop.Services
         public AppTheme Theme { get; set; }
 
         public AppLanguage Language { get; set; }
+
+        public bool AutomaticUpdates { get; set; } = true;
     }
 }

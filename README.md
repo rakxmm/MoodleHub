@@ -13,6 +13,7 @@ Made for students of the University of Žilina, works with any Moodle that allow
 - **Opens files with one click** and keeps them sorted in `Downloads/MoodleHub`
 - **Instant pages:** shows what it already knows and updates it in the background
 - **Light and dark mode, Slovak and English**
+- **Updates itself** from the releases on GitHub
 
 | A course | Its assignments |
 |---|---|
@@ -32,6 +33,10 @@ Get the latest version from the [releases page](https://github.com/rakxmm/Moodle
 Unpack it and start `MoodleHub.exe`. Nothing else has to be installed. The app is not signed, so Windows may warn
 you before the first start.
 
+From version 1.1.0 on, the app updates itself: it looks at GitHub when it starts, downloads a new version in the
+background and installs it at the next start. You can turn it off in the settings. Version 1.0.0 cannot do it yet,
+so replace it by hand once.
+
 ## First start
 
 1. Log in under **Nastavenia**. The app starts in Slovak, you can switch it to English on the same page.
@@ -50,7 +55,9 @@ Moodle sites with a browser (SSO) login are not supported yet.
 
 - Your **password is never stored**. It is sent only to your Moodle, which returns an access token.
 - The **token is encrypted** and only your Windows account can read it.
-- The app talks only to the Moodle sites in your settings. There is no server in between and no tracking.
+- The app talks only to the Moodle sites in your settings, and to GitHub to look for a new version. There is no
+  server in between and no tracking.
+- An update comes only from the releases of this repository, and only a file with the hash GitHub shows is installed.
 - Downloaded programs, scripts and HTML files are never started, only shown in their folder.
 
 ## For developers
@@ -79,7 +86,7 @@ Where to start reading:
   as rows, the base class does loading, errors and background updates. Tabs of a course extend `DataCoursePart`.
 - To add a language, extend `Strings` and add it to `AppLanguage`, `LanguageService` and the settings page.
 
-To release a version, push a tag. GitHub runs the tests, builds all downloads and publishes them:
+To release a version, push a tag. Installed apps update themselves to it. GitHub runs the tests, builds all downloads and publishes them:
 
 ```
 git tag v1.0.1

@@ -12,10 +12,9 @@ namespace MoodleHub.Desktop.ViewModels
         private const int MinSearchLength = 2;
 
         private readonly MoodleHubService _hub;
-        private readonly AccountService _accountService;
         private readonly ContentItemFactory _itemFactory;
+        private readonly SettingsViewModelFactory _settingsFactory;
         private readonly ThemeService _themeService;
-        private readonly LanguageService _languageService;
         private readonly Dictionary<(string Instance, long Id), CourseViewModel> _courses = [];
 
         private SearchViewModel _search;
@@ -34,17 +33,16 @@ namespace MoodleHub.Desktop.ViewModels
 
         public ShellViewModel(
             MoodleHubService hub,
-            AccountService accountService,
             CourseCatalog catalog,
             ContentItemFactory itemFactory,
+            SettingsViewModelFactory settingsFactory,
             ThemeService themeService,
             LanguageService languageService)
         {
             _hub = hub;
-            _accountService = accountService;
             _itemFactory = itemFactory;
+            _settingsFactory = settingsFactory;
             _themeService = themeService;
-            _languageService = languageService;
             Catalog = catalog;
 
             _search = new SearchViewModel(hub, itemFactory);
@@ -196,7 +194,7 @@ namespace MoodleHub.Desktop.ViewModels
         }
 
         private NavItem CreateSettings()
-            => new NavItem("\uE713", new SettingsViewModel(_accountService, _themeService, _languageService, ReloadAccountsAsync));
+            => new NavItem("\uE713", _settingsFactory.Create(ReloadAccountsAsync));
 
         private IReadOnlyList<NavItem> CreatePages() =>
         [

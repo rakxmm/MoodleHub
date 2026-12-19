@@ -108,6 +108,12 @@ namespace MoodleHub.Desktop.Languages
         public abstract string Address { get; }
         public abstract string AddressHint { get; }
         public abstract string AddressExample { get; }
+        public abstract string Updates { get; }
+        public abstract string On { get; }
+        public abstract string Off { get; }
+        public abstract string UpdatesExplained { get; }
+        public abstract string Version(string version);
+        public abstract string UpdateReady(string version);
 
         // Errors
         public abstract string FillInLogin { get; }

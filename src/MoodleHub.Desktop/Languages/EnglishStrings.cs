@@ -102,6 +102,12 @@ namespace MoodleHub.Desktop.Languages
         public override string Address => "Moodle address";
         public override string AddressHint => "Address copied from the browser";
         public override string AddressExample => "for example fridle.kst.fri.uniza.sk";
+        public override string Updates => "Updates";
+        public override string On => "On";
+        public override string Off => "Off";
+        public override string UpdatesExplained => "The app looks at GitHub when it starts, downloads a new version and installs it at the next start.";
+        public override string Version(string version) => $"Version {version}";
+        public override string UpdateReady(string version) => $"Version {version} is downloaded and will be installed at the next start.";
 
         // Errors
         public override string FillInLogin => "Fill in both the username and the password.";

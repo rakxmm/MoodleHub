@@ -7,6 +7,7 @@ using MoodleHub.Core;
 using MoodleHub.Core.Configuration;
 using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
+using MoodleHub.Desktop.Updates;
 using MoodleHub.Desktop.ViewModels;
 using MoodleHub.Storage;
 
@@ -29,9 +30,23 @@ namespace MoodleHub.Desktop
                     Shutdown(1);
             };
 
+            if (UpdateInstaller.IsInstalling(e.Args))
+            {
+                await UpdateInstaller.InstallAsync(e.Args);
+                Shutdown();
+                return;
+            }
+
             try
             {
                 _host = CreateHost(e.Args);
+                var updates = _host.Services.GetRequiredService<UpdateService>();
+                if (TryInstallUpdate(updates, e.Args))
+                {
+                    Shutdown();
+                    return;
+                }
+
                 var theme = _host.Services.GetRequiredService<ThemeService>();
                 theme.Apply();
 
@@ -39,6 +54,7 @@ namespace MoodleHub.Desktop
                 MainWindow = new MainWindow(shell, theme);
                 MainWindow.Show();
                 await shell.StartAsync();
+                await Task.Run(updates.DownloadNewVersionAsync);
             }
             catch (Exception error) when (error is OptionsValidationException or InvalidDataException)
             {
@@ -52,6 +68,12 @@ namespace MoodleHub.Desktop
             _host?.Dispose();
             base.OnExit(e);
         }
+
+        private static bool TryInstallUpdate(UpdateService updates, string[] args)
+            => updates.IsReadyToInstall()
+                && !UpdateInstaller.IsFinished(args)
+                && !InstalledApp.IsRunningTwice()
+                && UpdateInstaller.TryStart(updates.ProgramPath, InstalledApp.Current, args);
 
         private static void ShowError(string message)
             => MessageBox.Show(message, "MoodleHub", MessageBoxButton.OK, MessageBoxImage.Error);
@@ -70,9 +92,7 @@ namespace MoodleHub.Desktop
             builder.Services.AddOptions<MoodleOptions>().BindConfiguration(MoodleOptions.SectionName);
             builder.Services.AddMoodleHubCore();
             builder.Services.AddMoodleHubStorage(dataDirectory);
-            builder.Services.AddMoodleHubDesktop(
-                Path.Combine(DataDirectory.Resolve(dataDirectory), "desktop.json"),
-                DownloadDirectory.Resolve(downloadDirectory));
+            builder.Services.AddMoodleHubDesktop(DataDirectory.Resolve(dataDirectory), DownloadDirectory.Resolve(downloadDirectory));
             return builder.Build();
         }
     }

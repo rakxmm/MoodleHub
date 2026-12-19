@@ -391,6 +391,21 @@
                                Visibility="{Binding Error, Converter={StaticResource Shown}}" />
                 </StackPanel>
             </Border>
+
+            <TextBlock Style="{StaticResource GroupTitle}" Text="{l:Text Updates}" />
+            <Border Style="{StaticResource Card}" Padding="16,14" Width="620" HorizontalAlignment="Left">
+                <DockPanel DataContext="{Binding Updates}">
+                    <ListBox DockPanel.Dock="Right" Style="{StaticResource Segments}" SelectedIndex="{Binding SwitchIndex}" Margin="16,0,0,0"
+                             VerticalAlignment="Center" AutomationProperties.Name="{l:Text Updates}">
+                        <ListBoxItem Content="{l:Text On}" />
+                        <ListBoxItem Content="{l:Text Off}" />
+                    </ListBox>
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Body}" Text="{Binding Version}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="{Binding Status}" Margin="0,2,0,0" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </StackPanel>
     </DataTemplate>
 </ResourceDictionary>

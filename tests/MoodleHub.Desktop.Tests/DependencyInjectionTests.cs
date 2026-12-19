@@ -15,7 +15,7 @@ namespace MoodleHub.Desktop.Tests
         {
             var services = new ServiceCollection();
             services.AddMoodleHubCore();
-            services.AddMoodleHubDesktop(Path.Combine(Path.GetTempPath(), "moodlehub-missing.json"), Path.GetTempPath());
+            services.AddMoodleHubDesktop(Path.Combine(Path.GetTempPath(), "moodlehub-missing"), Path.GetTempPath());
             services.AddSingleton<ITokenStore>(new FakeTokenStore());
             services.AddSingleton<IInstanceStore>(new FakeInstanceStore());
 

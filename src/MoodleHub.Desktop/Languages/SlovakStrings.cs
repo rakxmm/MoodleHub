@@ -102,6 +102,12 @@ namespace MoodleHub.Desktop.Languages
         public override string Address => "Adresa Moodle";
         public override string AddressHint => "Adresa skopírovaná z prehliadača";
         public override string AddressExample => "napríklad fridle.kst.fri.uniza.sk";
+        public override string Updates => "Aktualizácie";
+        public override string On => "Zapnuté";
+        public override string Off => "Vypnuté";
+        public override string UpdatesExplained => "Pri štarte sa appka pozrie na GitHub, novú verziu stiahne a nainštaluje pri ďalšom spustení.";
+        public override string Version(string version) => $"Verzia {version}";
+        public override string UpdateReady(string version) => $"Verzia {version} je stiahnutá, nainštaluje sa pri ďalšom spustení.";
 
         // Errors
         public override string FillInLogin => "Vyplň meno aj heslo.";

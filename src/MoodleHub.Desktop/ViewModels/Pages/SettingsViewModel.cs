@@ -19,12 +19,14 @@ namespace MoodleHub.Desktop.ViewModels
             AccountService accountService,
             ThemeService themeService,
             LanguageService languageService,
+            UpdatesViewModel updates,
             Func<Task> accountsChanged)
         {
             _accountService = accountService;
             _themeService = themeService;
             _languageService = languageService;
             _accountsChanged = accountsChanged;
+            Updates = updates;
             NewAccount = new NewAccountViewModel(accountService, accountsChanged);
             themeService.Changed += () => OnPropertyChanged(nameof(ThemeIndex));
         }
@@ -32,6 +34,8 @@ namespace MoodleHub.Desktop.ViewModels
         public override string Title => Strings.Current.Settings;
 
         public NewAccountViewModel NewAccount { get; }
+
+        public UpdatesViewModel Updates { get; }
 
         /// <summary>Index in the switch, same order as <see cref="AppTheme"/>.</summary>
         public int ThemeIndex
