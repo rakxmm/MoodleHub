@@ -1,0 +1,44 @@
+using CommunityToolkit.Mvvm.Input;
+using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Services;
+
+namespace MoodleHub.Desktop.ViewModels
+{
+    /// <summary>Like Moodle's dashboard: what is due next and all courses.</summary>
+    public partial class OverviewViewModel : HubPageViewModel<HubDeadline, DeadlineRow>
+    {
+        private const int Days = 30;
+        private const int MaxDeadlines = 4;
+
+        private readonly MoodleHubService _hub;
+        private readonly INavigator _navigator;
+
+        public OverviewViewModel(MoodleHubService hub, CourseCatalog catalog, INavigator navigator)
+        {
+            _hub = hub;
+            _navigator = navigator;
+            Catalog = catalog;
+        }
+
+        public CourseCatalog Catalog { get; }
+
+        public override string Title => "Prehľad";
+
+        public override string EmptyText => "Najbližších 30 dní nemáš žiadny termín.";
+
+        protected override async Task<HubResult<HubDeadline>> GetItemsAsync(CancellationToken ct)
+            => await _hub.GetDeadlinesAsync(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(Days), ct);
+
+        protected override IReadOnlyList<DeadlineRow> ToRows(IReadOnlyList<HubDeadline> items)
+            => DeadlineRow.FromUpcoming(items).Take(MaxDeadlines).ToList();
+
+        protected override async Task<Notice?> LoadCoreAsync(CancellationToken ct)
+        {
+            var notices = await Task.WhenAll(Catalog.LoadAsync(ct), base.LoadCoreAsync(ct));
+            return Notice.Combine(notices);
+        }
+
+        [RelayCommand]
+        private void OpenCourse(CourseLink course) => _navigator.OpenCourse(course);
+    }
+}

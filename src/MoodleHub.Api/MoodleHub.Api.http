@@ -1,0 +1,45 @@
+@host = http://localhost:5180
+@instance = uniza
+@courseId = 1
+
+### Configured instances and login status
+GET {{host}}/instances
+
+### Login type (1 = in-app, 2/3 = browser/SSO), no login needed
+GET {{host}}/instances/{{instance}}/public-config
+
+### Log in. Do not commit real credentials.
+POST {{host}}/instances/{{instance}}/login
+Content-Type: application/json
+
+{
+  "username": "your-login",
+  "password": "your-password"
+}
+
+### Forget the token
+DELETE {{host}}/instances/{{instance}}/login
+
+### Courses of all instances
+GET {{host}}/courses
+
+### Deadlines in the next 14 days
+GET {{host}}/deadlines?days=14
+
+### Grades overview
+GET {{host}}/grades
+
+### Find materials by name
+GET {{host}}/materials/search?q=prednaska
+
+### Contents of one course
+GET {{host}}/instances/{{instance}}/courses/{{courseId}}/contents
+
+### Grade items of one course
+GET {{host}}/instances/{{instance}}/courses/{{courseId}}/grades
+
+### Assignments of one course
+GET {{host}}/instances/{{instance}}/courses/{{courseId}}/assignments
+
+### Download a file; url is a URL-encoded fileurl from the course contents
+GET {{host}}/instances/{{instance}}/file?url=https%3A%2F%2Fmoodle.uniza.sk%2Fwebservice%2Fpluginfile.php%2F1%2Fmod_resource%2Fcontent%2F0%2Ffile.pdf
