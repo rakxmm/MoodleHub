@@ -76,17 +76,13 @@ namespace MoodleHub.Desktop.ViewModels
             var needsLogin = Overview.Notice?.LoginRequired == true && Catalog.Courses.Count == 0;
             if (needsLogin && Current == Overview)
                 Open(Settings);
+
+            await PreloadCoursesAsync();
         }
 
         public void OpenCourse(CourseLink course, CourseTab? tab = null)
         {
-            var key = (course.Instance, course.Id);
-            if (!_courses.TryGetValue(key, out var page))
-            {
-                page = new CourseViewModel(_hub, _itemFactory, course);
-                _courses[key] = page;
-            }
-
+            var page = GetCoursePage(course);
             if (tab != null)
                 page.TabIndex = (int)tab;
 
@@ -99,6 +95,38 @@ namespace MoodleHub.Desktop.ViewModels
                 item.IsSelected = item.Page == value;
 
             Catalog.Select((value as CourseViewModel)?.Course);
+        }
+
+        private CourseViewModel GetCoursePage(CourseLink course)
+        {
+            var key = (course.Instance, course.Id);
+            if (!_courses.TryGetValue(key, out var page))
+            {
+                page = new CourseViewModel(_hub, _itemFactory, course);
+                _courses[key] = page;
+            }
+            return page;
+        }
+
+        /// <summary>
+        /// Loads the contents of all courses in the background, so they open at once. One after another,
+        /// to leave room for what the user opens meanwhile.
+        /// </summary>
+        private async Task PreloadCoursesAsync()
+        {
+            var pages = Pages;
+            foreach (var course in Catalog.Courses.ToList())
+            {
+                // The user opened it already
+                if (_courses.ContainsKey((course.Instance, course.Id)))
+                    continue;
+
+                await GetCoursePage(course).LoadAsync();
+
+                // The accounts or the language changed, so a new preload has started
+                if (Pages != pages)
+                    return;
+            }
         }
 
         private void Show(PageViewModel page)
@@ -146,16 +174,18 @@ namespace MoodleHub.Desktop.ViewModels
             Catalog.Clear();
             ResetPages();
             await Task.WhenAll(Settings.Page.LoadAsync(refresh: true), Overview.LoadAsync());
+            _ = PreloadCoursesAsync();
         }
 
         // The pages hold ready-made texts, so they are created again in the new language
-        private void OnLanguageChanged()
+        private async void OnLanguageChanged()
         {
             OnPropertyChanged(nameof(ThemeHint));
             ResetPages();
             Settings = CreateSettings();
             Open(Settings);
-            _ = Overview.LoadAsync();
+            await Overview.LoadAsync();
+            await PreloadCoursesAsync();
         }
 
         private void ResetPages()
