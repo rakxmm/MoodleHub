@@ -8,8 +8,10 @@ namespace MoodleHub.Desktop
     {
         public static IServiceCollection AddMoodleHubDesktop(this IServiceCollection services, string settingsPath, string downloadDirectory)
         {
-            services.AddSingleton(provider => ActivatorUtilities.CreateInstance<ThemeService>(provider, settingsPath));
+            services.AddSingleton(provider => ActivatorUtilities.CreateInstance<SettingsStore>(provider, settingsPath));
             services.AddSingleton(provider => ActivatorUtilities.CreateInstance<FileOpener>(provider, downloadDirectory));
+            services.AddSingleton<ThemeService>();
+            services.AddSingleton<LanguageService>();
             services.AddSingleton<ContentItemFactory>();
             services.AddSingleton<CourseCatalog>();
             services.AddSingleton<ShellViewModel>();

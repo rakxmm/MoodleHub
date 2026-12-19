@@ -11,4 +11,4 @@ Moodle's layout, built the way Apple would: calm surfaces, grouped lists, one ac
 - **Type:** Segoe UI Variable (Display for titles, Text for the rest). Sizes: 30 page title, 18 group title, 14 text, 12.5 caption.
 - **Icons:** Segoe Fluent Icons, part of Windows.
 - **Motion:** a page fades in and rises 10 px in 220 ms. Nothing else moves, and it is off when Windows animations are off.
-- **Text:** Slovak, informal, short.
+- **Text:** Slovak and English, informal, short. All texts are in `src/MoodleHub.Desktop/Languages`.

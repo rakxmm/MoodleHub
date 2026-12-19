@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -22,9 +23,9 @@ namespace MoodleHub.Desktop.ViewModels
 
         public CourseCatalog Catalog { get; }
 
-        public override string Title => "Prehľad";
+        public override string Title => Strings.Current.Overview;
 
-        public override string EmptyText => "Najbližších 30 dní nemáš žiadny termín.";
+        public override string EmptyText => Strings.Current.NoDeadlinesSoon;
 
         protected override async Task<HubResult<HubDeadline>> GetItemsAsync(CancellationToken ct)
             => await _hub.GetDeadlinesAsync(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(Days), ct);

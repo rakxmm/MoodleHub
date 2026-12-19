@@ -1,5 +1,6 @@
 using MoodleHub.Core.Hub;
 using MoodleHub.Core.Models;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -15,7 +16,7 @@ namespace MoodleHub.Desktop.ViewModels
             _itemFactory = itemFactory;
         }
 
-        public override string EmptyText => "V tomto kurze zatiaľ nič nie je.";
+        public override string EmptyText => Strings.Current.NoContents;
 
         protected override async Task<IReadOnlyList<CourseSection>> GetDataAsync(CancellationToken ct)
             => await _hub.GetCourseContentsAsync(Course.Instance, Course.Id, refresh: true, ct);

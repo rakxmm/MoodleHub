@@ -2,6 +2,7 @@ using System.Windows.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 
 namespace MoodleHub.Desktop.ViewModels
 {
@@ -42,10 +43,10 @@ namespace MoodleHub.Desktop.ViewModels
             IsRemovable = status.Removable;
             Status = status.Login switch
             {
-                LoginState.LoggedIn => $"Prihlásený ako {status.Site?.FullName}",
-                LoginState.TokenInvalid => "Prihlásenie vypršalo, prihlás sa znova",
-                LoginState.Unavailable => "Moodle je teraz nedostupný",
-                _ => "Neprihlásený",
+                LoginState.LoggedIn => Strings.Current.LoggedInAs(status.Site?.FullName),
+                LoginState.TokenInvalid => Strings.Current.LoginExpired,
+                LoginState.Unavailable => Strings.Current.MoodleUnavailable,
+                _ => Strings.Current.LoggedOut,
             };
         }
 
@@ -57,7 +58,7 @@ namespace MoodleHub.Desktop.ViewModels
             var password = passwordBox.Password;
             if (username == "" || password == "")
             {
-                Error = "Vyplň meno aj heslo.";
+                Error = Strings.Current.FillInLogin;
                 return;
             }
 

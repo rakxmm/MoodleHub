@@ -1,4 +1,5 @@
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 
 namespace MoodleHub.Desktop.ViewModels
 {
@@ -13,9 +14,9 @@ namespace MoodleHub.Desktop.ViewModels
             _hub = hub;
         }
 
-        public override string Title => "Termíny";
+        public override string Title => Strings.Current.Deadlines;
 
-        public override string EmptyText => "Nemáš žiadne termíny. Užívaj si to.";
+        public override string EmptyText => Strings.Current.NoDeadlines;
 
         protected override async Task<HubResult<HubDeadline>> GetItemsAsync(CancellationToken ct)
             => await _hub.GetDeadlinesAsync(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(Days), ct);
@@ -29,9 +30,9 @@ namespace MoodleHub.Desktop.ViewModels
         private static string GetGroupTitle(double daysLeft)
             => daysLeft switch
             {
-                <= 7 => "Najbližších 7 dní",
-                <= 30 => "Do mesiaca",
-                _ => "Neskôr",
+                <= 7 => Strings.Current.InWeek,
+                <= 30 => Strings.Current.InMonth,
+                _ => Strings.Current.Later,
             };
     }
 }

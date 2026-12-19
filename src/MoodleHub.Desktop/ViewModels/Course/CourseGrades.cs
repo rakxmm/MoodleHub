@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using MoodleHub.Core.Errors;
 using MoodleHub.Core.Hub;
 using MoodleHub.Core.Models;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -24,8 +25,8 @@ namespace MoodleHub.Desktop.ViewModels
         }
 
         public override string EmptyText => AreHidden
-            ? "Učiteľ v tomto kurze známky nezobrazuje."
-            : "V tomto kurze zatiaľ nie sú žiadne známky.";
+            ? Strings.Current.GradesHidden
+            : Strings.Current.NoCourseGrades;
 
         protected override async Task<IReadOnlyList<GradeItem>> GetDataAsync(CancellationToken ct)
         {
@@ -58,7 +59,7 @@ namespace MoodleHub.Desktop.ViewModels
             if (name != "")
                 return name;
 
-            return item.ItemType == CourseTotal ? "Spolu za kurz" : "Spolu za kategóriu";
+            return item.ItemType == CourseTotal ? Strings.Current.CourseTotal : Strings.Current.CategoryTotal;
         }
 
         private static string GetGrade(GradeItem item)
@@ -67,7 +68,7 @@ namespace MoodleHub.Desktop.ViewModels
             if (grade == Text.NoValue || item.GradeMax == null)
                 return grade;
 
-            return $"{grade} / {item.GradeMax.Value.ToString("0.##", Text.Slovak)}";
+            return $"{grade} / {item.GradeMax.Value.ToString("0.##", Strings.Current.Culture)}";
         }
     }
 }

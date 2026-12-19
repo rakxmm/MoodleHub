@@ -7,7 +7,12 @@ using MoodleHub.Core.Configuration;
 using MoodleHub.Storage;
 using Scalar.AspNetCore;
 
-var builder = WebApplication.CreateBuilder(args);
+// The settings lie next to the program, wherever it is started from
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory,
+});
 
 // The API has no authentication, so loopback is fixed in code and ASPNETCORE_URLS cannot widen it
 builder.WebHost.ConfigureKestrel(kestrel => kestrel.ListenLocalhost(builder.Configuration.GetValue("Port", 5180)));

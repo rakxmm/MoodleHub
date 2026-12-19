@@ -1,6 +1,7 @@
 <Window x:Class="MoodleHub.Desktop.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:l="clr-namespace:MoodleHub.Desktop.Languages"
         Title="MoodleHub" Icon="Assets/app.ico"
         Width="1180" Height="780" MinWidth="860" MinHeight="540"
         WindowStartupLocation="CenterScreen"
@@ -36,14 +37,14 @@
         <Border Background="{DynamicResource SidebarBrush}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,1,0">
             <DockPanel Margin="12,10,12,12">
                 <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
-                    <TextBox x:Name="SearchBox" Style="{StaticResource Field}" Padding="30,6,9,6" Tag="Hľadať materiály"
-                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Hľadať materiály" ToolTip="Ctrl+F">
+                    <TextBox x:Name="SearchBox" Style="{StaticResource Field}" Padding="30,6,9,6" Tag="{l:Text SearchMaterials}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:Text SearchMaterials}" ToolTip="Ctrl+F">
                         <TextBox.InputBindings>
                             <KeyBinding Key="Return" Command="{Binding SearchCommand}" />
                         </TextBox.InputBindings>
                     </TextBox>
                     <Button Style="{StaticResource PlainButton}" Padding="7,6" Margin="3,0,0,0" HorizontalAlignment="Left" VerticalAlignment="Center" Focusable="False"
-                            Command="{Binding SearchCommand}" AutomationProperties.Name="Hľadať">
+                            Command="{Binding SearchCommand}" AutomationProperties.Name="{l:Text Search}">
                         <TextBlock Style="{StaticResource Icon}" FontSize="13" Text="&#xE721;" />
                     </Button>
                 </Grid>
@@ -67,7 +68,7 @@
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
 
-                <TextBlock DockPanel.Dock="Top" Text="Kurzy" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="10,20,0,6"
+                <TextBlock DockPanel.Dock="Top" Text="{l:Text Courses}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource SecondaryBrush}" Margin="10,20,0,6"
                            Visibility="{Binding Catalog.Courses.Count, Converter={StaticResource Shown}}" />
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                     <ItemsControl ItemsSource="{Binding Catalog.Courses}" Focusable="False">
@@ -92,7 +93,7 @@
                 <StackPanel MaxWidth="1040" Margin="40,26,28,40">
                     <DockPanel>
                         <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Padding="10,9" VerticalAlignment="Top" Command="{Binding RefreshCommand}"
-                                ToolTip="Obnoviť (F5)" AutomationProperties.Name="Obnoviť">
+                                ToolTip="F5" AutomationProperties.Name="{l:Text Refresh}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" />
                         </Button>
                         <TextBlock Style="{StaticResource LargeTitle}" Text="{Binding Current.Title}" Margin="4,0,16,0" AutomationProperties.HeadingLevel="Level1" />
@@ -102,7 +103,7 @@
                             Visibility="{Binding Current.Notice, Converter={StaticResource Shown}, FallbackValue=Collapsed}">
                         <DockPanel>
                             <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" FontWeight="SemiBold" Margin="12,0,0,0" Command="{Binding OpenSettingsCommand}"
-                                    Visibility="{Binding Current.Notice.LoginRequired, Converter={StaticResource Shown}, FallbackValue=Collapsed}">Prihlásiť sa</Button>
+                                    Visibility="{Binding Current.Notice.LoginRequired, Converter={StaticResource Shown}, FallbackValue=Collapsed}" Content="{l:Text LogIn}" />
                             <TextBlock Style="{StaticResource Body}" Text="{Binding Current.Notice.Text}" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
@@ -113,7 +114,7 @@
 
             <ProgressBar Height="2" VerticalAlignment="Top" IsIndeterminate="{Binding Current.IsLoading, FallbackValue=False}"
                          BorderThickness="0" Background="Transparent" Foreground="{DynamicResource AccentBrush}"
-                         Visibility="{Binding Current.IsLoading, Converter={StaticResource Shown}, FallbackValue=Collapsed}" AutomationProperties.Name="Načítavam" />
+                         Visibility="{Binding Current.IsLoading, Converter={StaticResource Shown}, FallbackValue=Collapsed}" AutomationProperties.Name="{l:Text Loading}" />
         </Grid>
     </Grid>
 </Window>

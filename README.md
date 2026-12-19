@@ -1,13 +1,74 @@
 # MoodleHub
 
-Several Moodle instances in one place: courses, deadlines, grades, assignments and materials.
-There is a Windows app and a local API, both on top of the same library.
+All your Moodle sites in one Windows app: courses, deadlines, grades and materials in one place.
+Made for students of the University of Žilina, works with any Moodle that allows its mobile app.
 
-- `src/MoodleHub.Core`: Moodle client and the aggregator, no ASP.NET dependencies
-- `src/MoodleHub.Storage`: encrypted token file shared by the app and the API
-- `src/MoodleHub.Desktop`: Windows app (WPF)
-- `src/MoodleHub.Api`: HTTP API on localhost
-- `tests`: tests, no network needed
+![Overview with the next deadlines and all courses](docs/images/overview.png)
+
+## What it does
+
+- **Next deadlines first**, from all Moodle sites together, sorted by time
+- **All courses** with their contents, assignments and grades
+- **Search** in the names of materials and files of all courses at once
+- **Opens files with one click** and keeps them sorted in `Downloads/MoodleHub`
+- **Instant pages:** shows what it already knows and updates it in the background
+- **Light and dark mode, Slovak and English**
+
+| A course | Its assignments |
+|---|---|
+| ![Contents of a course in dark mode](docs/images/course-dark.png) | ![Assignments of a course in dark mode](docs/images/assignments-dark.png) |
+
+The pictures show invented data.
+
+## Download
+
+Get the latest version from the [releases page](https://github.com/rakxmm/MoodleHub/releases/latest):
+
+| System | File |
+|---|---|
+| **Windows** | `MoodleHub-windows-x64.zip` |
+| Windows on ARM | `MoodleHub-windows-arm64.zip` |
+
+Unpack it and start `MoodleHub.exe`. Nothing else has to be installed. The app is not signed, so Windows may warn
+you before the first start.
+
+## First start
+
+1. Log in under **Nastavenia**. The app starts in Slovak, you can switch it to English on the same page.
+2. To add another Moodle, paste its address there. The app checks first that it can use it.
+
+Moodle sites with a browser (SSO) login are not supported yet.
+
+| Keys | |
+|---|---|
+| Ctrl+F | Search |
+| F5 | Refresh |
+| Ctrl+1, 2, 3 | Overview, deadlines, grades |
+| Ctrl+, | Settings |
+
+## Is it safe?
+
+- Your **password is never stored**. It is sent only to your Moodle, which returns an access token.
+- The **token is encrypted** and only your Windows account can read it.
+- The app talks only to the Moodle sites in your settings. There is no server in between and no tracking.
+- Downloaded programs, scripts and HTML files are never started, only shown in their folder.
+
+## For developers
+
+You need the .NET 10 SDK.
+
+```
+dotnet run --project src/MoodleHub.Desktop
+dotnet test
+```
+
+| Project | |
+|---|---|
+| `src/MoodleHub.Core` | Moodle client and the code that joins several sites |
+| `src/MoodleHub.Storage` | Encrypted tokens and settings on the disk |
+| `src/MoodleHub.Desktop` | The Windows app (WPF) |
+| `src/MoodleHub.Api` | The same data as a local [HTTP API](docs/api.md) for Windows, Linux and macOS |
+| `tests` | Tests, they need no network |
 
 Where to start reading:
 
@@ -16,109 +77,13 @@ Where to start reading:
 - `BaseMoodleClient` sends requests and turns Moodle errors into exceptions, `MoodleClient` only lists the functions.
 - A new page in the app extends `HubPageViewModel<TItem, TRow>`: say where the items come from and how they look
   as rows, the base class does loading, errors and background updates. Tabs of a course extend `DataCoursePart`.
+- To add a language, extend `Strings` and add it to `AppLanguage`, `LanguageService` and the settings page.
+
+To release a version, push a tag. GitHub runs the tests, builds all downloads and publishes them:
+
+```
+git tag v1.0.1
+git push origin v1.0.1
+```
 
 Planned features are in [ROADMAP.md](ROADMAP.md), the look of the app is described in [DESIGN.md](DESIGN.md).
-
-## Windows app
-
-Needs the .NET 10 SDK. The API does not have to run.
-
-```
-dotnet run --project src/MoodleHub.Desktop
-```
-
-To get a program you can start with a double click, publish it and open `publish/MoodleHub.exe`:
-
-```
-dotnet publish src/MoodleHub.Desktop -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
-```
-
-- Log in under Nastavenia. A login made through the API works here too, and the other way round.
-- Files are saved to `Downloads/MoodleHub/<course>` and opened. Programs, scripts and HTML are only shown in
-  their folder. Existing files are never overwritten.
-- A page opened before shows its old data at once and is updated in the background, only if something changed.
-  The old data live in memory, so after a restart they are loaded again.
-- Light, dark or automatic mode is remembered.
-- Ctrl+F search, F5 refresh, Ctrl+1 to 3 pages, Ctrl+, settings.
-
-## API
-
-Needs the .NET 10 SDK.
-
-```
-dotnet run --project src/MoodleHub.Api
-```
-
-Open <http://localhost:5180> for the API reference (Scalar). Example requests are in
-`src/MoodleHub.Api/MoodleHub.Api.http`.
-
-Log in once per instance:
-
-```
-POST http://localhost:5180/instances/uniza/login
-Content-Type: application/json
-
-{ "username": "...", "password": "..." }
-```
-
-The password is only used to get a token and is never stored. When Moodle rejects the token later,
-endpoints answer 401 and you log in again.
-
-## Add another instance
-
-In the Windows app: Nastavenia, Pridať ďalší Moodle, paste the address and log in. The app checks first that it is a
-Moodle it can use. The API sees added instances after a restart.
-
-Or in the configuration file:
-
-1. Add it to `src/MoodleHub.Api/appsettings.json`, build and restart. The Windows app uses the same file
-   (the published one has its own copy next to `MoodleHub.exe`):
-
-   ```json
-   "Instances": [
-     { "Name": "uniza", "BaseUrl": "https://moodle.uniza.sk" },
-     { "Name": "other", "BaseUrl": "https://moodle.example.sk" }
-   ]
-   ```
-
-   Names may contain letters, digits, `-` and `_`. The URL must be https.
-2. Instances with a browser (SSO) login are detected but not supported yet. The app says so when you log in,
-   the API shows it as `passwordLoginSupported: false` in `GET /instances/other/public-config`.
-3. Log in to it.
-
-## API errors
-
-- `/courses`, `/deadlines`, `/grades` and `/materials/search` answer 200 with
-  `{ "items": [...], "errors": [...] }` even when an instance fails. An instance that fails or is
-  logged out is listed in `errors`, the others still return their data.
-- `/instances/{name}/...` answer with ProblemDetails: 401 log in (again), 403 Moodle does not let you
-  see it (e.g. a course with hidden grades), 404 unknown instance, 400 bad input or refused file URL,
-  502 the Moodle instance failed.
-
-## Settings
-
-| Setting | Default | Meaning |
-|---|---|---|
-| `Port` | 5180 | Port on localhost |
-| `DataDirectory` | `%LOCALAPPDATA%\MoodleHub` | Where tokens and encryption keys are kept |
-| `Moodle:ContentCacheMinutes` | 10 | How long course contents are cached, 0 turns the cache off |
-| `Moodle:MaxParallelInstances` | 4 | Instances queried at the same time |
-| `Moodle:MaxParallelRequestsPerInstance` | 4 | Web service requests sent to one instance at the same time |
-| `Moodle:RequestTimeoutSeconds` | 30 | Timeout of one request |
-
-## Security
-
-- **The API has no authentication.** It listens on loopback only, and this is fixed in code, so
-  `ASPNETCORE_URLS` does not change it. Do not expose it through a reverse proxy or a tunnel: anyone who
-  reaches it can read your Moodle data. Other programs on this computer can reach it too.
-- Requests with a `Host` other than localhost are refused, which protects against DNS rebinding.
-- Tokens are encrypted with ASP.NET Core Data Protection. On Windows the keys are protected by DPAPI for
-  your account. On Linux and macOS the keys are plain files, so protect the data directory.
-- A token is only added to URLs of `{BaseUrl}/webservice/pluginfile.php`, and redirects are never followed.
-- A stored token is bound to the instance's `BaseUrl`. After changing the URL you have to log in again.
-
-## Tests
-
-```
-dotnet test
-```

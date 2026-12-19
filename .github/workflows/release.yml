@@ -1,0 +1,95 @@
+# Pushing a tag like v1.2.3 builds the downloads for every system and publishes them as a release
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet test MoodleHub.sln
+
+  build:
+    needs: test
+    strategy:
+      matrix:
+        include:
+          - { project: Desktop, runtime: win-x64, os: windows-latest, file: MoodleHub-windows-x64.zip }
+          - { project: Desktop, runtime: win-arm64, os: windows-latest, file: MoodleHub-windows-arm64.zip }
+          - { project: Api, runtime: win-x64, os: windows-latest, file: MoodleHub-api-windows-x64.zip }
+          - { project: Api, runtime: linux-x64, os: ubuntu-latest, file: MoodleHub-api-linux-x64.tar.gz }
+          - { project: Api, runtime: osx-arm64, os: macos-latest, file: MoodleHub-api-macos-arm64.tar.gz }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Publish
+        run: >
+          dotnet publish src/MoodleHub.${{ matrix.project }}
+          -r ${{ matrix.runtime }}
+          --self-contained
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:DebugType=none
+          -p:Version=${GITHUB_REF_NAME#v}
+          -o out/MoodleHub
+
+      # Started from another folder, like a double click does it
+      - name: Check that the API starts
+        if: matrix.project == 'Api'
+        env:
+          DataDirectory: ${{ runner.temp }}/data
+        run: |
+          api="$PWD/out/MoodleHub/MoodleHub.Api"
+          cd "$RUNNER_TEMP"
+          "$api" &
+          curl --fail --silent --retry 20 --retry-delay 1 --retry-all-errors http://localhost:5180/instances | grep uniza
+          kill $!
+
+      - name: Pack
+        working-directory: out
+        run: |
+          case "${{ matrix.file }}" in
+            *.zip) 7z a "${{ matrix.file }}" MoodleHub ;;
+            *) tar -czf "${{ matrix.file }}" MoodleHub ;;
+          esac
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.file }}
+          path: out/${{ matrix.file }}
+          if-no-files-found: error
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: downloads
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" downloads/* --verify-tag --title "MoodleHub ${GITHUB_REF_NAME#v}" --notes-file .github/release-notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

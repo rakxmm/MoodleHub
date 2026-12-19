@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -11,10 +12,13 @@ namespace MoodleHub.Desktop.ViewModels
         private const int MinSearchLength = 2;
 
         private readonly MoodleHubService _hub;
+        private readonly AccountService _accountService;
         private readonly ContentItemFactory _itemFactory;
         private readonly ThemeService _themeService;
-        private readonly SearchViewModel _search;
+        private readonly LanguageService _languageService;
         private readonly Dictionary<(string Instance, long Id), CourseViewModel> _courses = [];
+
+        private SearchViewModel _search;
 
         [ObservableProperty]
         private PageViewModel? _current;
@@ -25,22 +29,29 @@ namespace MoodleHub.Desktop.ViewModels
         [ObservableProperty]
         private IReadOnlyList<NavItem> _pages;
 
+        [ObservableProperty]
+        private NavItem _settings;
+
         public ShellViewModel(
             MoodleHubService hub,
             AccountService accountService,
             CourseCatalog catalog,
             ContentItemFactory itemFactory,
-            ThemeService themeService)
+            ThemeService themeService,
+            LanguageService languageService)
         {
             _hub = hub;
+            _accountService = accountService;
             _itemFactory = itemFactory;
             _themeService = themeService;
-            _search = new SearchViewModel(hub, itemFactory);
-            _pages = CreatePages(catalog);
-
+            _languageService = languageService;
             Catalog = catalog;
-            Settings = new NavItem("\uE713", new SettingsViewModel(accountService, themeService, ReloadAccountsAsync));
 
+            _search = new SearchViewModel(hub, itemFactory);
+            _pages = CreatePages();
+            _settings = CreateSettings();
+
+            languageService.Changed += OnLanguageChanged;
             themeService.Changed += () =>
             {
                 OnPropertyChanged(nameof(ThemeGlyph));
@@ -50,11 +61,9 @@ namespace MoodleHub.Desktop.ViewModels
 
         public CourseCatalog Catalog { get; }
 
-        public NavItem Settings { get; }
-
         public string ThemeGlyph => _themeService.IsDark ? "\uE706" : "\uE708";
 
-        public string ThemeHint => _themeService.IsDark ? "Prepnúť na svetlý režim" : "Prepnúť na tmavý režim";
+        public string ThemeHint => _themeService.IsDark ? Strings.Current.UseLightMode : Strings.Current.UseDarkMode;
 
         private PageViewModel Overview => Pages[0].Page;
 
@@ -134,17 +143,36 @@ namespace MoodleHub.Desktop.ViewModels
         // After a login or logout everything loaded so far belongs to someone else
         private async Task ReloadAccountsAsync()
         {
-            _courses.Clear();
             Catalog.Clear();
-            Pages = CreatePages(Catalog);
+            ResetPages();
             await Task.WhenAll(Settings.Page.LoadAsync(refresh: true), Overview.LoadAsync());
         }
 
-        private IReadOnlyList<NavItem> CreatePages(CourseCatalog catalog)
-        => [
-            new NavItem("\uE80F", new OverviewViewModel(_hub, catalog, this)),
+        // The pages hold ready-made texts, so they are created again in the new language
+        private void OnLanguageChanged()
+        {
+            OnPropertyChanged(nameof(ThemeHint));
+            ResetPages();
+            Settings = CreateSettings();
+            Open(Settings);
+            _ = Overview.LoadAsync();
+        }
+
+        private void ResetPages()
+        {
+            _courses.Clear();
+            _search = new SearchViewModel(_hub, _itemFactory);
+            Pages = CreatePages();
+        }
+
+        private NavItem CreateSettings()
+            => new NavItem("\uE713", new SettingsViewModel(_accountService, _themeService, _languageService, ReloadAccountsAsync));
+
+        private IReadOnlyList<NavItem> CreatePages() =>
+        [
+            new NavItem("\uE80F", new OverviewViewModel(_hub, Catalog, this)),
             new NavItem("\uE787", new DeadlinesViewModel(_hub)),
-            new NavItem("\uE9F9", new GradesViewModel(_hub, catalog, this)),
+            new NavItem("\uE9F9", new GradesViewModel(_hub, Catalog, this)),
         ];
     }
 }

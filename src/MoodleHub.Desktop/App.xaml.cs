@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MoodleHub.Core;
 using MoodleHub.Core.Configuration;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 using MoodleHub.Desktop.ViewModels;
 using MoodleHub.Storage;
@@ -41,7 +42,7 @@ namespace MoodleHub.Desktop
             }
             catch (Exception error) when (error is OptionsValidationException or InvalidDataException)
             {
-                ShowError($"Nastavenia v appsettings.json nie sú v poriadku:\n\n{error.Message}");
+                ShowError($"{Strings.Current.InvalidSettings}\n\n{error.Message}");
                 Shutdown(1);
             }
         }

@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using MoodleHub.Core.Hub;
 using MoodleHub.Core.Models;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -20,16 +21,16 @@ namespace MoodleHub.Desktop.ViewModels
             _itemFactory = itemFactory;
         }
 
-        public override string Title => $"„{Query}“";
+        public override string Title => Strings.Current.SearchTitle(Query);
 
-        public override string EmptyText => "V názvoch materiálov a súborov som nič nenašiel.";
+        public override string EmptyText => Strings.Current.NothingFound;
 
         public override string Summary
         {
             get
             {
                 var count = Rows.Sum(x => x.Rows.Count);
-                return count == 0 ? "" : Text.Count(count, "výsledok", "výsledky", "výsledkov");
+                return count == 0 ? "" : Strings.Current.Results(count);
             }
         }
 

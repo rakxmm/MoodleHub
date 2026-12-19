@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -15,7 +16,7 @@ namespace MoodleHub.Desktop.ViewModels
             _hub = hub;
         }
 
-        public override string EmptyText => "Tento kurz nemá žiadne zadania.";
+        public override string EmptyText => Strings.Current.NoAssignments;
 
         protected override async Task<IReadOnlyList<AssignmentOverview>> GetDataAsync(CancellationToken ct)
             => await _hub.GetAssignmentsAsync(Course.Instance, Course.Id, ct);
@@ -35,7 +36,7 @@ namespace MoodleHub.Desktop.ViewModels
 
             return new AssignmentRow(
                 Text.FromHtml(assignment.Name),
-                due == null ? "Bez termínu" : $"Termín: {Text.DateAndTime(due.Value)}",
+                due == null ? Strings.Current.NoDueDate : Strings.Current.Due(Text.DateAndTime(due.Value)),
                 GetStatusText(overview, submission?.Status),
                 Text.FromHtml(overview.Status?.Feedback?.GradeForDisplay),
                 isDone,
@@ -46,17 +47,17 @@ namespace MoodleHub.Desktop.ViewModels
         private static string GetStatusText(AssignmentOverview overview, string? submissionStatus)
         {
             if (overview.Status == null)
-                return "Stav neznámy";
+                return Strings.Current.StatusUnknown;
 
             if (overview.Assignment.NoSubmissions)
-                return "Bez odovzdania";
+                return Strings.Current.NoSubmission;
 
             return submissionStatus switch
             {
-                Submitted => "Odovzdané",
-                "draft" => "Rozpísané",
-                "reopened" => "Znovu otvorené",
-                _ => "Neodovzdané",
+                Submitted => Strings.Current.Submitted,
+                "draft" => Strings.Current.Draft,
+                "reopened" => Strings.Current.Reopened,
+                _ => Strings.Current.NotSubmitted,
             };
         }
 

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -52,7 +53,7 @@ namespace MoodleHub.Desktop.ViewModels
                 .Select(x => x[0])
                 .Where(char.IsLetter)
                 .Take(2);
-            return string.Concat(letters).ToUpper(Text.Slovak);
+            return string.Concat(letters).ToUpper(Strings.Current.Culture);
         }
     }
 }

@@ -1,9 +1,6 @@
-using System.IO;
 using System.Windows;
 using System.Windows.Media;
-using Microsoft.Extensions.Logging;
 using Microsoft.Win32;
-using MoodleHub.Storage;
 
 namespace MoodleHub.Desktop.Services
 {
@@ -12,34 +9,24 @@ namespace MoodleHub.Desktop.Services
     {
         private const string PersonalizeKey = @"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
 
-        private readonly JsonFile<AppSettings> _settingsFile;
+        private readonly SettingsStore _settingsStore;
 
-        public ThemeService(string settingsPath, ILogger<ThemeService> logger)
+        public ThemeService(SettingsStore settingsStore)
         {
-            _settingsFile = new JsonFile<AppSettings>(settingsPath, logger);
-            Theme = _settingsFile.Read().Theme;
+            _settingsStore = settingsStore;
             SystemEvents.UserPreferenceChanged += (_, _) => Application.Current?.Dispatcher.BeginInvoke(FollowSystem);
         }
 
         public event Action? Changed;
 
-        public AppTheme Theme { get; private set; }
+        public AppTheme Theme => _settingsStore.Settings.Theme;
 
         public bool IsDark { get; private set; }
 
         public void Set(AppTheme theme)
         {
-            Theme = theme;
+            _settingsStore.Update(x => x.Theme = theme);
             Apply();
-
-            try
-            {
-                _settingsFile.Write(new AppSettings { Theme = theme });
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            {
-                // The theme still applies, it just will not be remembered
-            }
         }
 
         public void Apply()

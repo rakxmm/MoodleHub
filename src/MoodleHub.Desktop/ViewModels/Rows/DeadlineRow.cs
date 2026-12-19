@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -11,8 +12,8 @@ namespace MoodleHub.Desktop.ViewModels
 
         public DeadlineRow(HubDeadline deadline, DateTimeOffset now)
         {
-            Day = deadline.Due.LocalDateTime.Day.ToString(Text.Slovak);
-            Month = deadline.Due.LocalDateTime.ToString("MMM", Text.Slovak).TrimEnd('.');
+            Day = deadline.Due.LocalDateTime.Day.ToString(Strings.Current.Culture);
+            Month = deadline.Due.LocalDateTime.ToString("MMM", Strings.Current.Culture).TrimEnd('.');
             Name = deadline.Name;
             Detail = Text.Join(deadline.CourseName, Text.DateAndTime(deadline.Due));
             TimeLeft = Text.TimeLeft(deadline.Due, now);

@@ -1,5 +1,6 @@
 using System.IO;
 using MoodleHub.Core.Models;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -83,15 +84,15 @@ namespace MoodleHub.Desktop.ViewModels
         private static (string Kind, string Glyph) GetKind(string modName)
             => modName switch
             {
-                "url" => ("Odkaz", "\uE71B"),
-                "assign" => ("Zadanie", "\uE70F"),
-                "quiz" => ("Test", "\uE9D5"),
-                "forum" => ("Fórum", "\uE8F2"),
-                "page" => ("Stránka", PageGlyph),
-                "book" => ("Kniha", "\uE82D"),
-                "choice" or "feedback" => ("Anketa", "\uE9D5"),
-                "glossary" or "wiki" => ("Slovník", "\uE82D"),
-                _ => ("Aktivita", PageGlyph),
+                "url" => (Strings.Current.Link, "\uE71B"),
+                "assign" => (Strings.Current.Assignment, "\uE70F"),
+                "quiz" => (Strings.Current.Quiz, "\uE9D5"),
+                "forum" => (Strings.Current.Forum, "\uE8F2"),
+                "page" => (Strings.Current.Page, PageGlyph),
+                "book" => (Strings.Current.Book, "\uE82D"),
+                "choice" or "feedback" => (Strings.Current.Survey, "\uE9D5"),
+                "glossary" or "wiki" => (Strings.Current.Glossary, "\uE82D"),
+                _ => (Strings.Current.Activity, PageGlyph),
             };
     }
 }

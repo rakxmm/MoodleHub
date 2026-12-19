@@ -1,18 +1,16 @@
-using System.Globalization;
 using System.Net;
 using System.Text.RegularExpressions;
+using MoodleHub.Desktop.Languages;
 
 namespace MoodleHub.Desktop.Services
 {
-    /// <summary>Slovak wording and plain text out of Moodle's HTML.</summary>
+    /// <summary>Formatting of values and plain text out of Moodle's HTML.</summary>
     public static class Text
     {
         public const string NoValue = "–";
 
         private const string BlockTags = @"</?(p|div|br|li|ul|ol|h\d|tr|td|th|table)\b[^>]*>";
         private const string AnyTag = "<[^>]*>";
-
-        public static readonly CultureInfo Slovak = CultureInfo.GetCultureInfo("sk-SK");
 
         public static string FromHtml(string? html)
         {
@@ -22,33 +20,24 @@ namespace MoodleHub.Desktop.Services
             return Regex.Replace(WebUtility.HtmlDecode(text), @"\s+", " ").Trim();
         }
 
-        /// <summary>1 deň, 2 dni, 5 dní</summary>
-        public static string Count(int count, string one, string few, string many)
-        {
-            if (count == 1)
-                return $"{count} {one}";
-
-            return count >= 2 && count <= 4 ? $"{count} {few}" : $"{count} {many}";
-        }
-
         public static string TimeLeft(DateTimeOffset due, DateTimeOffset now)
         {
             var left = due - now;
             if (left <= TimeSpan.Zero)
-                return "po termíne";
+                return Strings.Current.Overdue;
 
             if (left < TimeSpan.FromHours(1))
-                return "o " + Count(Math.Max(1, left.Minutes), "minútu", "minúty", "minút");
+                return Strings.Current.InMinutes(Math.Max(1, left.Minutes));
 
             if (left < TimeSpan.FromDays(1))
-                return "o " + Count(left.Hours, "hodinu", "hodiny", "hodín");
+                return Strings.Current.InHours(left.Hours);
 
             var days = (due.LocalDateTime.Date - now.LocalDateTime.Date).Days;
-            return days == 1 ? "zajtra" : "o " + Count(days, "deň", "dni", "dní");
+            return days == 1 ? Strings.Current.Tomorrow : Strings.Current.InDays(days);
         }
 
         public static string DateAndTime(DateTimeOffset time)
-            => time.LocalDateTime.ToString("dddd d. MMMM, H:mm", Slovak);
+            => time.LocalDateTime.ToString(Strings.Current.DateAndTimeFormat, Strings.Current.Culture);
 
         public static string FileSize(long bytes)
         {
@@ -60,7 +49,7 @@ namespace MoodleHub.Desktop.Services
 
             return bytes < megabyte
                 ? $"{Math.Max(1, bytes / kilobyte)} kB"
-                : ((double)bytes / megabyte).ToString("0.0", Slovak) + " MB";
+                : ((double)bytes / megabyte).ToString("0.0", Strings.Current.Culture) + " MB";
         }
 
         public static string Grade(string? grade)
