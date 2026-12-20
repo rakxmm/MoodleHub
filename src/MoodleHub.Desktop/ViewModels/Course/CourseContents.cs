@@ -27,7 +27,7 @@ namespace MoodleHub.Desktop.ViewModels
         private SectionRow ToRow(CourseSection section)
         {
             var title = Text.FromHtml(section.Name);
-            var items = section.Modules.SelectMany(x => _itemFactory.Create(Course.Instance, Course.Name, x)).ToList();
+            var items = section.Modules.SelectMany(x => _itemFactory.Create(Course, x)).ToList();
 
             // What the user collapsed stays collapsed after an update
             var old = Rows.FirstOrDefault(x => x.Title == title);

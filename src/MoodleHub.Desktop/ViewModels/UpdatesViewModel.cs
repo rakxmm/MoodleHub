@@ -18,7 +18,7 @@ namespace MoodleHub.Desktop.ViewModels
             _updateService.PropertyChanged += (_, _) => OnPropertyChanged(nameof(Status));
         }
 
-        public string Version => Strings.Current.Version(_updateService.CurrentVersion.ToString(3));
+        public string Version => _updateService.VersionText;
 
         public string Status => _updateService.ReadyVersion == null
             ? Strings.Current.UpdatesExplained

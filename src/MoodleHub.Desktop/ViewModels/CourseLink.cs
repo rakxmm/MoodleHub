@@ -42,6 +42,10 @@ namespace MoodleHub.Desktop.ViewModels
             init => Color = Colors[value % Colors.Length];
         }
 
+        /// <summary>The address of another page of this Moodle. The course is at {base}/course/view.php.</summary>
+        public string? GetUrl(string path)
+            => Url == null ? null : new Uri(new Uri(Url), $"../{path}").AbsoluteUri;
+
         public bool IsSame(CourseLink? other)
             => other != null && other.Instance == Instance && other.Id == Id;
 

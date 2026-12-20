@@ -44,6 +44,16 @@ namespace MoodleHub.Desktop.Tests
             Assert.False(target.Exists);
         }
 
+        [Fact]
+        public void A_file_of_unknown_size_does_not_open_another_one()
+        {
+            Write("a.pdf", 10);
+
+            var target = FindTarget(0, null);
+
+            Assert.Equal("a (2).pdf", target.Name);
+        }
+
         private FileInfo FindTarget(long size, DateTimeOffset? modified)
             => FileOpener.FindTarget(_directory, new ModuleContent { FileName = "a.pdf", FileSize = size, TimeModified = modified });
 

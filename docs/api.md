@@ -26,6 +26,29 @@ Content-Type: application/json
 The password is only used to get a token and is never stored. When Moodle rejects the token later,
 endpoints answer 401 and you log in again.
 
+## Submit an assignment
+
+```
+curl -X PUT http://localhost:5180/instances/uniza/courses/{courseId}/assignments/{assignmentId}/submission -F files=@solution.pdf
+```
+
+- The files **replace** those submitted before. Send more `files` fields to submit more files.
+- Where the teacher turned on the final confirmation (`submissionDrafts`), the submission is final and cannot be changed.
+- With `requireSubmissionStatement` add `-F acceptStatement=true`, which confirms the `submissionStatement`.
+- Files are checked first against the limits of the assignment. Assignments that already have a text, or use another
+  submission type than files, are refused; submit those in Moodle.
+
+## Reply in a forum
+
+```
+POST http://localhost:5180/instances/uniza/posts/{postId}/replies
+Content-Type: application/json
+
+{ "subject": "Re: ...", "message": "plain text" }
+```
+
+The reply is published at once. Find the post with `/forums/{forumId}/discussions` and `/discussions/{id}/posts`.
+
 ## Add another instance
 
 Add it in the Windows app and restart the API, or write it to `appsettings.json` and restart:
@@ -65,7 +88,9 @@ Instances with a browser (SSO) login are not supported yet, `GET /instances/othe
 
 - **The API has no authentication.** It listens on loopback only, and this is fixed in code, so
   `ASPNETCORE_URLS` does not change it. Do not expose it through a reverse proxy or a tunnel: anyone who
-  reaches it can read your Moodle data. Other programs on this computer can reach it too.
+  reaches it can read your Moodle data, submit assignments and write to forums. Other programs on this computer can reach it too.
+- Other websites cannot submit an assignment or write to a forum through your browser: such requests need a permission
+  the API never gives to other origins.
 - Requests with a `Host` other than localhost are refused, which protects against DNS rebinding.
 - Tokens are encrypted with ASP.NET Core Data Protection. On Windows the keys are protected by DPAPI for
   your account. On Linux and macOS the keys are plain files, so protect the data directory.

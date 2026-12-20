@@ -70,6 +70,29 @@ namespace MoodleHub.Desktop.Languages
         public override string Draft => "Rozpísané";
         public override string Reopened => "Znovu otvorené";
         public override string NotSubmitted => "Neodovzdané";
+        public override string Description => "Popis";
+        public override string Attachments => "Prílohy";
+        public override string SubmittedFiles => "Odovzdané súbory";
+        public override string SubmitFiles => "Odovzdať súbory";
+        public override string ChangeFiles => "Zmeniť súbory";
+        public override string ChooseOthers => "Vybrať iné";
+        public override string Cancel => "Zrušiť";
+        public override string Submit => "Odovzdať";
+        public override string Submitting => "Odovzdávam…";
+        public override string ReplacesFiles(string names) => $"Nahradia sa doteraz odovzdané súbory: {names}";
+        public override string SubmissionIsFinal => "Odovzdanie je konečné, súbory už potom nezmeníš.";
+        public override string SubmissionForGroup => "Odovzdávaš za celú skupinu.";
+        public override string SubmissionIsLate => "Termín už uplynul, odovzdanie bude oneskorené.";
+        public override string SubmissionStatement(string text) => $"Odovzdaním potvrdzuješ: {text}";
+
+        // Forums
+        public override string NoDiscussions => "V tomto fóre zatiaľ nikto nič nenapísal.";
+        public override string Replies(int count) => Count(count, "odpoveď", "odpovede", "odpovedí");
+        public override string Reply => "Odpovedať";
+        public override string Send => "Odoslať";
+        public override string Sending => "Odosielam…";
+        public override string YourReply => "Tvoja odpoveď";
+        public override string ReplyIsPublic => "Odpoveď uvidí každý, kto má prístup do tohto fóra.";
 
         // Grades
         public override string NoGrades => "Zatiaľ tu nie sú žiadne známky.";
@@ -113,7 +136,7 @@ namespace MoodleHub.Desktop.Languages
         public override string FillInLogin => "Vyplň meno aj heslo.";
         public override string WrongLogin => "Nesprávne meno alebo heslo.";
         public override string FileNotInMoodle => "Tento súbor nie je uložený v Moodle, preto ho neviem stiahnuť.";
-        public override string FileNotSaved(string reason) => $"Súbor sa nepodarilo uložiť: {reason}";
+        public override string FileProblem(string reason) => $"Problém so súborom: {reason}";
         public override string UnknownError(string reason) => $"Niečo sa pokazilo: {reason}";
         public override string NotLoggedInTo(string instance) => $"Do Moodle „{instance}“ nie si prihlásený.";
         public override string LoginExpiredIn(string instance) => $"Prihlásenie do „{instance}“ vypršalo. Prihlás sa znova.";
@@ -129,6 +152,13 @@ namespace MoodleHub.Desktop.Languages
         public override string BrowserLogin => "Tento Moodle používa prihlásenie cez prehliadač (SSO), to zatiaľ neviem.";
         public override string ServicesDisabled => "Tento Moodle má vypnutý prístup pre mobilnú aplikáciu. Zapnúť ho môže len jeho správca.";
         public override string ConfiguredInFile => "Tento Moodle je v súbore appsettings.json, odstrániť sa dá len tam.";
+        public override string SubmissionNotPossible => "Do tohto zadania sa teraz z appky odovzdať nedá. Otvor ho v Moodli.";
+        public override string TooManyFiles(string limit) => $"Súborov je priveľa, zadanie ich dovoľuje najviac {limit}.";
+        public override string FileTooBig(string name) => $"Súbor {name} je väčší, ako zadanie dovoľuje.";
+        public override string WrongFileType(string types) => $"Zadanie prijíma len tieto typy súborov: {types}";
+        public override string StatementNotAccepted => "Učiteľ medzitým zadanie zmenil. Obnov stránku a skús to znova.";
+        public override string FilesMissing(string names) => $"Moodle neuložil tieto súbory: {names}. Skontroluj zadanie v Moodli.";
+        public override string AssignmentMissing => "Toto zadanie v Moodli už nie je alebo je skryté.";
 
         // 1 deň, 2 dni, 5 dní
         private static string Count(int count, string one, string few, string many)

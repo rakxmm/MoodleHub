@@ -25,6 +25,19 @@ namespace MoodleHub.Desktop.Tests
             Assert.Equal(directory, Path.GetDirectoryName(Path.GetFullPath(Path.Combine(directory, safe))));
         }
 
+        [Theory]
+        [InlineData("a.pdf.pdf", "a.pdf")]
+        [InlineData("a.pdf.PDF", "a.PDF")]
+        [InlineData("a.docx.pdf", "a.pdf")]
+        [InlineData("a.pdf.pdf.pdf", "a.pdf")]
+        [InlineData("Projekt pre.NET.pdf", "Projekt pre.NET.pdf")]
+        [InlineData("Cvičenie 1.2.pdf", "Cvičenie 1.2.pdf")]
+        [InlineData("a.tar.gz", "a.tar.gz")]
+        [InlineData("a.pdf.exe", "a.pdf.exe")]
+        [InlineData(".pdf.pdf", ".pdf")]
+        public void Double_extensions_are_removed(string name, string expected)
+            => Assert.Equal(expected, FileNames.MakeSafe(name));
+
         [Fact]
         public void Long_names_keep_their_extension()
         {

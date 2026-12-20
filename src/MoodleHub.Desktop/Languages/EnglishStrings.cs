@@ -70,6 +70,29 @@ namespace MoodleHub.Desktop.Languages
         public override string Draft => "Draft";
         public override string Reopened => "Reopened";
         public override string NotSubmitted => "Not submitted";
+        public override string Description => "Description";
+        public override string Attachments => "Attachments";
+        public override string SubmittedFiles => "Submitted files";
+        public override string SubmitFiles => "Submit files";
+        public override string ChangeFiles => "Change files";
+        public override string ChooseOthers => "Choose others";
+        public override string Cancel => "Cancel";
+        public override string Submit => "Submit";
+        public override string Submitting => "Submitting…";
+        public override string ReplacesFiles(string names) => $"This replaces the files submitted before: {names}";
+        public override string SubmissionIsFinal => "This is final, you cannot change the files afterwards.";
+        public override string SubmissionForGroup => "You are submitting for your whole group.";
+        public override string SubmissionIsLate => "The deadline has passed, the submission will be late.";
+        public override string SubmissionStatement(string text) => $"By submitting you confirm: {text}";
+
+        // Forums
+        public override string NoDiscussions => "Nobody has written anything in this forum yet.";
+        public override string Replies(int count) => count == 1 ? "1 reply" : $"{count} replies";
+        public override string Reply => "Reply";
+        public override string Send => "Send";
+        public override string Sending => "Sending…";
+        public override string YourReply => "Your reply";
+        public override string ReplyIsPublic => "Everybody with access to this forum will see the reply.";
 
         // Grades
         public override string NoGrades => "There are no grades yet.";
@@ -113,7 +136,7 @@ namespace MoodleHub.Desktop.Languages
         public override string FillInLogin => "Fill in both the username and the password.";
         public override string WrongLogin => "Wrong username or password.";
         public override string FileNotInMoodle => "This file is not stored in Moodle, so it cannot be downloaded.";
-        public override string FileNotSaved(string reason) => $"The file could not be saved: {reason}";
+        public override string FileProblem(string reason) => $"Problem with the file: {reason}";
         public override string UnknownError(string reason) => $"Something went wrong: {reason}";
         public override string NotLoggedInTo(string instance) => $"You are not logged in to “{instance}”.";
         public override string LoginExpiredIn(string instance) => $"The login to “{instance}” has expired. Log in again.";
@@ -129,6 +152,13 @@ namespace MoodleHub.Desktop.Languages
         public override string BrowserLogin => "This Moodle uses a browser login (SSO), which is not supported yet.";
         public override string ServicesDisabled => "This Moodle has access for the mobile app turned off. Only its administrator can turn it on.";
         public override string ConfiguredInFile => "This Moodle is in the appsettings.json file and can only be removed there.";
+        public override string SubmissionNotPossible => "Files cannot be submitted to this assignment from the app now. Open it in Moodle.";
+        public override string TooManyFiles(string limit) => $"Too many files, the assignment allows at most {limit}.";
+        public override string FileTooBig(string name) => $"The file {name} is bigger than the assignment allows.";
+        public override string WrongFileType(string types) => $"The assignment accepts only these file types: {types}";
+        public override string StatementNotAccepted => "The teacher has changed the assignment meanwhile. Refresh the page and try again.";
+        public override string FilesMissing(string names) => $"Moodle did not save these files: {names}. Check the assignment in Moodle.";
+        public override string AssignmentMissing => "This assignment is no longer in Moodle or it is hidden.";
 
         private static string Count(int count, string one)
             => count == 1 ? $"{count} {one}" : $"{count} {one}s";

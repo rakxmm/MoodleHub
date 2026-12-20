@@ -119,26 +119,50 @@
         </DataTemplate.Triggers>
     </DataTemplate>
 
+    <!-- In an assignment: a button, and after choosing files what is going to be submitted -->
+    <DataTemplate DataType="{x:Type vm:SubmissionViewModel}">
+        <StackPanel Margin="0,14,0,0">
+            <Button Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left" Command="{Binding ChooseCommand}" Content="{Binding ChooseText}"
+                    Visibility="{Binding IsOpen, Converter={StaticResource Hidden}}" />
+            <StackPanel Visibility="{Binding IsOpen, Converter={StaticResource Shown}}">
+                <TextBlock Style="{StaticResource Body}" Text="{Binding FileList}" TextWrapping="Wrap" />
+                <TextBlock Style="{StaticResource Caption}" Text="{Binding Warning}" TextWrapping="Wrap" Margin="0,6,0,0"
+                           Visibility="{Binding Warning, Converter={StaticResource Shown}}" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource Hidden}}">
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SubmitCommand}" Content="{l:Text Submit}" />
+                    <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Command="{Binding ChooseCommand}" Content="{l:Text ChooseOthers}" />
+                    <Button Style="{StaticResource PlainButton}" Command="{Binding CancelCommand}" Content="{l:Text Cancel}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Caption}" Text="{l:Text Submitting}" Margin="0,12,0,0"
+                           Visibility="{Binding IsBusy, Converter={StaticResource Shown}}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource RedBrush}" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,8,0,0"
+                       Visibility="{Binding Error, Converter={StaticResource Shown}}" />
+        </StackPanel>
+    </DataTemplate>
+
     <DataTemplate DataType="{x:Type vm:AssignmentRow}">
         <Grid>
             <Border Style="{StaticResource RowSeparator}" Margin="16,0,0,0" />
-            <Button Style="{StaticResource RowButton}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel VerticalAlignment="Center">
-                        <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Name}" />
-                        <TextBlock Style="{StaticResource Caption}" Text="{Binding Detail}" Margin="0,2,0,0" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
-                        <TextBlock x:Name="State" Style="{StaticResource Caption}" FontWeight="SemiBold" Text="{Binding Status}" HorizontalAlignment="Right" />
-                        <TextBlock Style="{StaticResource Caption}" Text="{Binding Grade}" HorizontalAlignment="Right" Margin="0,2,0,0"
-                                   Visibility="{Binding Grade, Converter={StaticResource Shown}}" />
-                    </StackPanel>
-                </Grid>
-            </Button>
+            <StackPanel>
+                <Button Style="{StaticResource RowButton}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Name}" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{Binding Detail}" Margin="0,2,0,0" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <TextBlock x:Name="State" Style="{StaticResource Caption}" FontWeight="SemiBold" Text="{Binding Status}" HorizontalAlignment="Right" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{Binding Grade}" HorizontalAlignment="Right" Margin="0,2,0,0"
+                                       Visibility="{Binding Grade, Converter={StaticResource Shown}}" />
+                        </StackPanel>
+                    </Grid>
+                </Button>
+            </StackPanel>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsDone}" Value="True">
@@ -148,6 +172,63 @@
                 <Setter TargetName="State" Property="Foreground" Value="{DynamicResource RedBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DiscussionRow}">
+        <Grid>
+            <Border Style="{StaticResource RowSeparator}" Margin="16,0,0,0" />
+            <Button Style="{StaticResource RowButton}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Name}" />
+                        <TextBlock Style="{StaticResource Caption}" Text="{Binding Detail}" Margin="0,2,0,0" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Style="{StaticResource Caption}" Text="{Binding Replies}" VerticalAlignment="Center" Margin="16,0,0,0" />
+                    <TextBlock Grid.Column="2" Style="{StaticResource Icon}" FontSize="13" Text="&#xE718;" Margin="12,0,0,0"
+                               Visibility="{Binding IsPinned, Converter={StaticResource Shown}}" />
+                </Grid>
+            </Button>
+        </Grid>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ReplyViewModel}">
+        <StackPanel>
+            <Button Style="{StaticResource PlainButton}" Margin="-12,6,0,-6" HorizontalAlignment="Left" Command="{Binding OpenCommand}" Content="{l:Text Reply}"
+                    Visibility="{Binding IsOpen, Converter={StaticResource Hidden}}" />
+            <StackPanel Margin="0,14,0,0" Visibility="{Binding IsOpen, Converter={StaticResource Shown}}">
+                <TextBox Style="{StaticResource Field}" Tag="{l:Text YourReply}" Text="{Binding Message, UpdateSourceTrigger=PropertyChanged}"
+                         AcceptsReturn="True" TextWrapping="Wrap" VerticalContentAlignment="Top" MinHeight="92" AutomationProperties.Name="{l:Text YourReply}" />
+                <TextBlock Style="{StaticResource Caption}" Text="{l:Text ReplyIsPublic}" Margin="2,6,0,0" />
+                <StackPanel Orientation="Horizontal" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource Hidden}}">
+                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Content="{l:Text Send}" />
+                    <Button Style="{StaticResource PlainButton}" Margin="6,0,0,0" Command="{Binding CancelCommand}" Content="{l:Text Cancel}" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Caption}" Text="{l:Text Sending}" Margin="0,12,0,0" Visibility="{Binding IsBusy, Converter={StaticResource Shown}}" />
+                <TextBlock Style="{StaticResource Body}" Foreground="{DynamicResource RedBrush}" Text="{Binding Error}" Margin="0,8,0,0"
+                           Visibility="{Binding Error, Converter={StaticResource Shown}}" />
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PostRow}">
+        <DockPanel Margin="0,0,0,12">
+            <Border Width="{Binding Indent}" />
+            <Border Style="{StaticResource Card}" Padding="16,14">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Author}" Visibility="{Binding Author, Converter={StaticResource Shown}}" />
+                    <TextBlock Style="{StaticResource Caption}" Text="{Binding Time}" Margin="0,2,0,0" />
+                    <TextBlock Style="{StaticResource Body}" local:LinkedText.Parts="{Binding Body}" LineHeight="22" Margin="0,10,0,0" />
+                    <ItemsControl ItemsSource="{Binding Attachments}" Focusable="False" Margin="-16,10,-16,-6"
+                                  Visibility="{Binding Attachments.Count, Converter={StaticResource Shown}}" />
+                    <ContentControl Content="{Binding Reply}" Focusable="False" Visibility="{Binding Reply, Converter={StaticResource Shown}}" />
+                </StackPanel>
+            </Border>
+        </DockPanel>
     </DataTemplate>
 
     <!-- Pages. The title, refresh button and notice are part of the window. -->
@@ -305,6 +386,85 @@
             <DataTrigger Binding="{Binding TabIndex}" Value="2">
                 <Setter TargetName="Contents" Property="Visibility" Value="Collapsed" />
                 <Setter TargetName="Grades" Property="Visibility" Value="Visible" />
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- The way back and the way to Moodle, the same for all activities -->
+    <DataTemplate x:Key="ActivityHeader">
+        <DockPanel LastChildFill="False">
+            <Button Style="{StaticResource PlainButton}" Margin="-8,0,0,0" Command="{Binding GoBackCommand}" AutomationProperties.Name="{Binding BackText}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock FontFamily="{StaticResource IconFont}" FontSize="11" Text="&#xE76B;" VerticalAlignment="Center" Margin="0,1,8,0" />
+                    <TextBlock Text="{Binding BackText}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                </StackPanel>
+            </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Command="{Binding OpenInMoodleCommand}"
+                    Visibility="{Binding HasUrl, Converter={StaticResource Shown}}" Content="{l:Text OpenInMoodle}" />
+        </DockPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AssignmentViewModel}">
+        <StackPanel Margin="0,10,0,0">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ActivityHeader}" Focusable="False" />
+            <ContentControl Content="{Binding Details}" Focusable="False" Margin="0,10,0,0" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ForumViewModel}">
+        <StackPanel Margin="0,10,0,0">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ActivityHeader}" Focusable="False" />
+            <ItemsControl Style="{StaticResource GroupedList}" ItemsSource="{Binding Rows}" Margin="0,10,0,0" />
+            <TextBlock Style="{StaticResource Empty}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DiscussionViewModel}">
+        <StackPanel Margin="0,10,0,0">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource ActivityHeader}" Focusable="False" />
+            <ItemsControl ItemsSource="{Binding Rows}" Focusable="False" Margin="0,10,0,0" />
+            <TextBlock Style="{StaticResource Empty}" />
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AssignmentDetails}">
+        <StackPanel>
+            <Border Style="{StaticResource Card}" Padding="16,14">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Margin="16,0,0,0" VerticalAlignment="Center">
+                            <TextBlock x:Name="State" Style="{StaticResource Body}" FontWeight="SemiBold" Text="{Binding Summary.Status}" HorizontalAlignment="Right" />
+                            <TextBlock Style="{StaticResource Caption}" Text="{Binding Summary.Grade}" HorizontalAlignment="Right" Margin="0,2,0,0"
+                                       Visibility="{Binding Summary.Grade, Converter={StaticResource Shown}}" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Body}" Text="{Binding Summary.Detail}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Style="{StaticResource Caption}" Text="{Binding Hint}" Margin="0,8,0,0" Visibility="{Binding Hint, Converter={StaticResource Shown}}" />
+                    <ContentControl Content="{Binding Submission}" Focusable="False" Visibility="{Binding Submission, Converter={StaticResource Shown}}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding SubmittedFiles.Count, Converter={StaticResource Shown}}">
+                <TextBlock Style="{StaticResource GroupTitle}" Text="{l:Text SubmittedFiles}" />
+                <ItemsControl Style="{StaticResource GroupedList}" ItemsSource="{Binding SubmittedFiles}" />
+            </StackPanel>
+            <StackPanel Visibility="{Binding Description.Count, Converter={StaticResource Shown}}">
+                <TextBlock Style="{StaticResource GroupTitle}" Text="{l:Text Description}" />
+                <Border Style="{StaticResource Card}" Padding="16,14">
+                    <TextBlock Style="{StaticResource Body}" local:LinkedText.Parts="{Binding Description}" LineHeight="22" />
+                </Border>
+            </StackPanel>
+            <StackPanel Visibility="{Binding Attachments.Count, Converter={StaticResource Shown}}">
+                <TextBlock Style="{StaticResource GroupTitle}" Text="{l:Text Attachments}" />
+                <ItemsControl Style="{StaticResource GroupedList}" ItemsSource="{Binding Attachments}" />
+            </StackPanel>
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Summary.IsDone}" Value="True">
+                <Setter TargetName="State" Property="Foreground" Value="{DynamicResource GreenBrush}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Summary.IsLate}" Value="True">
+                <Setter TargetName="State" Property="Foreground" Value="{DynamicResource RedBrush}" />
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>

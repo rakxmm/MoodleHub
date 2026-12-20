@@ -28,6 +28,7 @@ namespace MoodleHub.Core.Hub
                         HtmlText.Decode(course.FullName),
                         HtmlText.Decode(section.Name),
                         module.Id,
+                        module.Instance,
                         moduleName,
                         module.ModName,
                         module.Url,

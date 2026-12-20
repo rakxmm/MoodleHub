@@ -2,6 +2,7 @@ using System.Text.Json;
 using MoodleHub.Core.Auth;
 using MoodleHub.Core.Configuration;
 using MoodleHub.Core.Errors;
+using MoodleHub.Core.Models;
 
 namespace MoodleHub.Core.Http
 {
@@ -11,6 +12,8 @@ namespace MoodleHub.Core.Http
     /// </summary>
     public abstract class BaseMoodleClient
     {
+        private static readonly TimeSpan UploadTimeout = TimeSpan.FromMinutes(30);
+
         private static readonly string[] InvalidTokenCodes = ["invalidtoken", "invalidtimedtoken"];
 
         private static readonly string[] AccessDeniedCodes =
@@ -47,21 +50,33 @@ namespace MoodleHub.Core.Http
                 Content = new FormUrlEncodedContent(MoodleParamEncoder.Encode(fields)),
             };
 
-            await _slots.WaitAsync(ct);
-            try
-            {
-                using var json = await _http.GetJsonAsync(Name, request, ct);
+            return await SendAsync<T>(request, ct);
+        }
 
-                // Moodle reports errors with HTTP 200 and an object that has an "exception" field
-                if (json.RootElement.GetText("exception") != null)
-                    throw ToException(json.RootElement);
-
-                return MoodleHttp.Deserialize<T>(Name, json.RootElement);
-            }
-            finally
+        /// <summary>Uploads a file to the user's draft area, where it waits until a function uses it.</summary>
+        /// <param name="draftId">0 for a new area, otherwise the area of the previous file.</param>
+        public async Task<UploadedFile> UploadAsync(string fileName, Stream content, long draftId, CancellationToken ct = default)
+        {
+            var fields = new Dictionary<string, object?>
             {
-                _slots.Release();
-            }
+                ["token"] = await GetTokenAsync(ct),
+                ["filearea"] = "draft",
+                ["itemid"] = draftId,
+                ["filepath"] = "/",
+            };
+            using var request = new HttpRequestMessage(HttpMethod.Post, new Uri(Instance.BaseUri, "webservice/upload.php"))
+            {
+                Content = new UploadContent(fields, fileName, content),
+            };
+
+            var files = await SendAsync<List<UploadedFile>>(request, ct, UploadTimeout);
+            var file = files.FirstOrDefault() ?? throw MoodleHttp.InvalidResponse(Name);
+
+            // A refused file is reported in the list, not as an exception
+            if (file.ErrorType != null)
+                throw new MoodleException(Name, file.ErrorType, file.Error ?? "Moodle refused the file.");
+
+            return file;
         }
 
         /// <summary>Opens a file from a fileurl that Moodle returned. URLs outside this instance are refused.</summary>
@@ -91,6 +106,25 @@ namespace MoodleHub.Core.Http
             {
                 response.Dispose();
                 throw;
+            }
+        }
+
+        private async Task<T> SendAsync<T>(HttpRequestMessage request, CancellationToken ct, TimeSpan? timeout = null)
+        {
+            await _slots.WaitAsync(ct);
+            try
+            {
+                using var json = await _http.GetJsonAsync(Name, request, ct, timeout);
+
+                // Moodle reports errors with HTTP 200 and an object, uploads have only the "errorcode" field
+                if (json.RootElement.GetText("exception") != null || json.RootElement.GetText("errorcode") != null)
+                    throw ToException(json.RootElement);
+
+                return MoodleHttp.Deserialize<T>(Name, json.RootElement);
+            }
+            finally
+            {
+                _slots.Release();
             }
         }
 

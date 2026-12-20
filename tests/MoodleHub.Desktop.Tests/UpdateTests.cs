@@ -40,6 +40,10 @@ namespace MoodleHub.Desktop.Tests
             Assert.Single(Directory.GetFiles(Path.GetDirectoryName(updates.ProgramPath)!));
         }
 
+        [Fact]
+        public void Version_is_shown_with_three_numbers()
+            => Assert.EndsWith(" 1.1.0", CreateService().VersionText);
+
         [Theory]
         [InlineData("v1.1.0")]
         [InlineData("v1.0.9")]

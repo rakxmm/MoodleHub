@@ -10,15 +10,17 @@ namespace MoodleHub.Desktop.ViewModels
     {
         private readonly MoodleHubService _hub;
         private readonly ContentItemFactory _itemFactory;
+        private readonly CourseCatalog _catalog;
 
         [ObservableProperty]
         [NotifyPropertyChangedFor(nameof(Title))]
         private string _query = "";
 
-        public SearchViewModel(MoodleHubService hub, ContentItemFactory itemFactory)
+        public SearchViewModel(MoodleHubService hub, ContentItemFactory itemFactory, CourseCatalog catalog)
         {
             _hub = hub;
             _itemFactory = itemFactory;
+            _catalog = catalog;
         }
 
         public override string Title => Strings.Current.SearchTitle(Query);
@@ -55,6 +57,7 @@ namespace MoodleHub.Desktop.ViewModels
         {
             var module = new CourseModule
             {
+                Instance = match.ActivityId,
                 Name = match.ModuleName,
                 ModName = match.ModuleType,
                 Url = match.ModuleUrl,
@@ -62,7 +65,8 @@ namespace MoodleHub.Desktop.ViewModels
             };
 
             // Texts inside a course cannot be opened, so they are no use as a result
-            return _itemFactory.Create(match.Instance, match.CourseName, module).Where(x => !x.IsText);
+            var course = _catalog.FindOrCreate(match.Instance, match.CourseId, match.CourseName);
+            return _itemFactory.Create(course, module).Where(x => !x.IsText);
         }
     }
 }

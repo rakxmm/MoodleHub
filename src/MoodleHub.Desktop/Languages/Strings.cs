@@ -76,6 +76,29 @@ namespace MoodleHub.Desktop.Languages
         public abstract string Draft { get; }
         public abstract string Reopened { get; }
         public abstract string NotSubmitted { get; }
+        public abstract string Description { get; }
+        public abstract string Attachments { get; }
+        public abstract string SubmittedFiles { get; }
+        public abstract string SubmitFiles { get; }
+        public abstract string ChangeFiles { get; }
+        public abstract string ChooseOthers { get; }
+        public abstract string Cancel { get; }
+        public abstract string Submit { get; }
+        public abstract string Submitting { get; }
+        public abstract string ReplacesFiles(string names);
+        public abstract string SubmissionIsFinal { get; }
+        public abstract string SubmissionForGroup { get; }
+        public abstract string SubmissionIsLate { get; }
+        public abstract string SubmissionStatement(string text);
+
+        // Forums
+        public abstract string NoDiscussions { get; }
+        public abstract string Replies(int count);
+        public abstract string Reply { get; }
+        public abstract string Send { get; }
+        public abstract string Sending { get; }
+        public abstract string YourReply { get; }
+        public abstract string ReplyIsPublic { get; }
 
         // Grades
         public abstract string NoGrades { get; }
@@ -119,7 +142,7 @@ namespace MoodleHub.Desktop.Languages
         public abstract string FillInLogin { get; }
         public abstract string WrongLogin { get; }
         public abstract string FileNotInMoodle { get; }
-        public abstract string FileNotSaved(string reason);
+        public abstract string FileProblem(string reason);
         public abstract string UnknownError(string reason);
         public abstract string NotLoggedInTo(string instance);
         public abstract string LoginExpiredIn(string instance);
@@ -135,5 +158,12 @@ namespace MoodleHub.Desktop.Languages
         public abstract string BrowserLogin { get; }
         public abstract string ServicesDisabled { get; }
         public abstract string ConfiguredInFile { get; }
+        public abstract string SubmissionNotPossible { get; }
+        public abstract string TooManyFiles(string limit);
+        public abstract string FileTooBig(string name);
+        public abstract string WrongFileType(string types);
+        public abstract string StatementNotAccepted { get; }
+        public abstract string FilesMissing(string names);
+        public abstract string AssignmentMissing { get; }
     }
 }

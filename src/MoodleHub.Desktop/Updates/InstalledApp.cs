@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Reflection;
+using MoodleHub.Desktop.Languages;
 
 namespace MoodleHub.Desktop.Updates
 {
@@ -9,6 +10,8 @@ namespace MoodleHub.Desktop.Updates
     {
         public static InstalledApp Current { get; } =
             new InstalledApp(Environment.ProcessPath!, Assembly.GetExecutingAssembly().GetName().Version!);
+
+        public string VersionText => Strings.Current.Version(Version.ToString(3));
 
         /// <summary>Only the single released file can be replaced, not a build with libraries next to it.</summary>
         public bool CanBeUpdated => !File.Exists(System.IO.Path.ChangeExtension(Path, ".dll")) && IsFolderWritable();

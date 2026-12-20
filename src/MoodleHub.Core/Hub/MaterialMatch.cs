@@ -9,6 +9,7 @@ namespace MoodleHub.Core.Hub
         string CourseName,
         string SectionName,
         long ModuleId,
+        long ActivityId,
         string ModuleName,
         string ModuleType,
         string? ModuleUrl,

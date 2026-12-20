@@ -10,6 +10,7 @@ namespace MoodleHub.Core.Http
     public static class MoodleFileUrl
     {
         private const string FileScript = "webservice/pluginfile.php";
+        private const string BrowserFileScript = "pluginfile.php";
 
         public static Uri WithToken(MoodleInstance instance, string fileUrl, string token)
         {
@@ -23,6 +24,15 @@ namespace MoodleHub.Core.Http
 
             var separator = url.Query == "" ? "?" : "&";
             return new Uri($"{url.GetLeftPart(UriPartial.Query)}{separator}token={Uri.EscapeDataString(token)}");
+        }
+
+        /// <summary>The same file for the web service. An address of something else stays as it is.</summary>
+        public static string? FromBrowserUrl(MoodleInstance instance, string? url)
+        {
+            var script = instance.BaseUri + BrowserFileScript;
+            return url != null && url.StartsWith(script, StringComparison.Ordinal)
+                ? instance.BaseUri + FileScript + url[script.Length..]
+                : url;
         }
 
         private static bool IsSameServer(Uri baseUri, Uri url)

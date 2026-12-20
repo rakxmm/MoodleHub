@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
 using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
+using MoodleHub.Desktop.Updates;
 
 namespace MoodleHub.Desktop.ViewModels
 {
@@ -16,6 +17,7 @@ namespace MoodleHub.Desktop.ViewModels
         private readonly SettingsViewModelFactory _settingsFactory;
         private readonly ThemeService _themeService;
         private readonly Dictionary<(string Instance, long Id), CourseViewModel> _courses = [];
+        private readonly Dictionary<(string Instance, string Type, long Id), ActivityViewModel> _activities = [];
 
         private SearchViewModel _search;
 
@@ -34,18 +36,18 @@ namespace MoodleHub.Desktop.ViewModels
         public ShellViewModel(
             MoodleHubService hub,
             CourseCatalog catalog,
-            ContentItemFactory itemFactory,
+            FileOpener fileOpener,
             SettingsViewModelFactory settingsFactory,
             ThemeService themeService,
             LanguageService languageService)
         {
             _hub = hub;
-            _itemFactory = itemFactory;
+            _itemFactory = new ContentItemFactory(fileOpener, this);
             _settingsFactory = settingsFactory;
             _themeService = themeService;
             Catalog = catalog;
 
-            _search = new SearchViewModel(hub, itemFactory);
+            _search = new SearchViewModel(hub, _itemFactory, catalog);
             _pages = CreatePages();
             _settings = CreateSettings();
 
@@ -62,6 +64,8 @@ namespace MoodleHub.Desktop.ViewModels
         public string ThemeGlyph => _themeService.IsDark ? "\uE706" : "\uE708";
 
         public string ThemeHint => _themeService.IsDark ? Strings.Current.UseLightMode : Strings.Current.UseDarkMode;
+
+        public string Version => InstalledApp.Current.VersionText;
 
         private PageViewModel Overview => Pages[0].Page;
 
@@ -87,20 +91,48 @@ namespace MoodleHub.Desktop.ViewModels
             Show(page);
         }
 
+        public void OpenActivity(ActivityLink activity)
+        {
+            var key = (activity.Course.Instance, activity.Type, activity.Id);
+            if (!_activities.TryGetValue(key, out var page))
+            {
+                page = CreateActivityPage(activity);
+                if (page == null)
+                {
+                    Browser.Open(activity.Url);
+                    return;
+                }
+                _activities[key] = page;
+            }
+            Show(page);
+        }
+
         partial void OnCurrentChanged(PageViewModel? value)
         {
             foreach (var item in Pages.Append(Settings))
                 item.IsSelected = item.Page == value;
 
-            Catalog.Select((value as CourseViewModel)?.Course);
+            Catalog.Select(value?.Course);
         }
+
+        /// <summary>Null when the app has no page for this type.</summary>
+        private ActivityViewModel? CreateActivityPage(ActivityLink activity)
+            => activity switch
+            {
+                // Moodle did not say which one it is
+                { Id: 0 } => null,
+                { Type: ActivityTypes.Assignment } => new AssignmentViewModel(_hub, _itemFactory, activity, this),
+                { Type: ActivityTypes.Forum } => new ForumViewModel(_hub, activity, this),
+                { Type: ActivityTypes.Discussion } => new DiscussionViewModel(_hub, _itemFactory, activity, this),
+                _ => null,
+            };
 
         private CourseViewModel GetCoursePage(CourseLink course)
         {
             var key = (course.Instance, course.Id);
             if (!_courses.TryGetValue(key, out var page))
             {
-                page = new CourseViewModel(_hub, _itemFactory, course);
+                page = new CourseViewModel(_hub, _itemFactory, course, this);
                 _courses[key] = page;
             }
             return page;
@@ -179,6 +211,7 @@ namespace MoodleHub.Desktop.ViewModels
         private async void OnLanguageChanged()
         {
             OnPropertyChanged(nameof(ThemeHint));
+            OnPropertyChanged(nameof(Version));
             ResetPages();
             Settings = CreateSettings();
             Open(Settings);
@@ -189,18 +222,23 @@ namespace MoodleHub.Desktop.ViewModels
         private void ResetPages()
         {
             _courses.Clear();
-            _search = new SearchViewModel(_hub, _itemFactory);
+            _activities.Clear();
+            _search = new SearchViewModel(_hub, _itemFactory, Catalog);
             Pages = CreatePages();
         }
 
         private NavItem CreateSettings()
             => new NavItem("\uE713", _settingsFactory.Create(ReloadAccountsAsync));
 
-        private IReadOnlyList<NavItem> CreatePages() =>
-        [
-            new NavItem("\uE80F", new OverviewViewModel(_hub, Catalog, this)),
-            new NavItem("\uE787", new DeadlinesViewModel(_hub)),
-            new NavItem("\uE9F9", new GradesViewModel(_hub, Catalog, this)),
-        ];
+        private IReadOnlyList<NavItem> CreatePages()
+        {
+            var deadlines = new DeadlineRowFactory(Catalog, this);
+            return
+            [
+                new NavItem("\uE80F", new OverviewViewModel(_hub, Catalog, this, deadlines)),
+                new NavItem("\uE787", new DeadlinesViewModel(_hub, deadlines)),
+                new NavItem("\uE9F9", new GradesViewModel(_hub, Catalog, this)),
+            ];
+        }
     }
 }

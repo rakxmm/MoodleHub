@@ -1,4 +1,3 @@
-using CommunityToolkit.Mvvm.Input;
 using MoodleHub.Core.Hub;
 using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
@@ -7,13 +6,13 @@ namespace MoodleHub.Desktop.ViewModels
 {
     public class CourseAssignments : DataCoursePart<AssignmentOverview, AssignmentRow>
     {
-        private const string Submitted = "submitted";
-
         private readonly MoodleHubService _hub;
+        private readonly INavigator _navigator;
 
-        public CourseAssignments(MoodleHubService hub, CourseLink course) : base(course)
+        public CourseAssignments(MoodleHubService hub, CourseLink course, INavigator navigator) : base(course)
         {
             _hub = hub;
+            _navigator = navigator;
         }
 
         public override string EmptyText => Strings.Current.NoAssignments;
@@ -22,47 +21,20 @@ namespace MoodleHub.Desktop.ViewModels
             => await _hub.GetAssignmentsAsync(Course.Instance, Course.Id, ct);
 
         protected override IReadOnlyList<AssignmentRow> ToRows(IReadOnlyList<AssignmentOverview> data)
-            => data.OrderBy(x => x.Assignment.DueDate ?? DateTimeOffset.MaxValue).Select(ToRow).ToList();
+            => data
+                .OrderBy(x => x.Assignment.DueDate ?? DateTimeOffset.MaxValue)
+                .Select(x => new AssignmentRow(x, () => Open(x)))
+                .ToList();
 
-        private AssignmentRow ToRow(AssignmentOverview overview)
+        private void Open(AssignmentOverview overview)
         {
             var assignment = overview.Assignment;
-            var attempt = overview.Status?.LastAttempt;
-            var due = attempt?.ExtensionDueDate ?? assignment.DueDate;
-            var submission = attempt?.TeamSubmission ?? attempt?.Submission;
-
-            var isDone = submission?.Status == Submitted;
-            var canBeLate = overview.Status != null && !assignment.NoSubmissions && !isDone;
-
-            return new AssignmentRow(
+            _navigator.OpenActivity(new ActivityLink(
+                Course,
+                ActivityTypes.Assignment,
+                assignment.Id,
                 Text.FromHtml(assignment.Name),
-                due == null ? Strings.Current.NoDueDate : Strings.Current.Due(Text.DateAndTime(due.Value)),
-                GetStatusText(overview, submission?.Status),
-                Text.FromHtml(overview.Status?.Feedback?.GradeForDisplay),
-                isDone,
-                canBeLate && due < DateTimeOffset.Now,
-                new RelayCommand(() => Browser.Open(GetUrl(assignment.CmId))));
+                Course.GetUrl($"mod/assign/view.php?id={assignment.CmId}")));
         }
-
-        private static string GetStatusText(AssignmentOverview overview, string? submissionStatus)
-        {
-            if (overview.Status == null)
-                return Strings.Current.StatusUnknown;
-
-            if (overview.Assignment.NoSubmissions)
-                return Strings.Current.NoSubmission;
-
-            return submissionStatus switch
-            {
-                Submitted => Strings.Current.Submitted,
-                "draft" => Strings.Current.Draft,
-                "reopened" => Strings.Current.Reopened,
-                _ => Strings.Current.NotSubmitted,
-            };
-        }
-
-        // The course is at {base}/course/view.php
-        private string? GetUrl(long moduleId)
-            => Course.Url == null ? null : new Uri(new Uri(Course.Url), $"../mod/assign/view.php?id={moduleId}").AbsoluteUri;
     }
 }

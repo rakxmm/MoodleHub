@@ -13,10 +13,12 @@ namespace MoodleHub.Desktop.ViewModels
 
         private readonly MoodleHubService _hub;
         private readonly INavigator _navigator;
+        private readonly DeadlineRowFactory _rowFactory;
 
-        public OverviewViewModel(MoodleHubService hub, CourseCatalog catalog, INavigator navigator)
+        public OverviewViewModel(MoodleHubService hub, CourseCatalog catalog, INavigator navigator, DeadlineRowFactory rowFactory)
         {
             _hub = hub;
+            _rowFactory = rowFactory;
             _navigator = navigator;
             Catalog = catalog;
         }
@@ -31,7 +33,7 @@ namespace MoodleHub.Desktop.ViewModels
             => await _hub.GetDeadlinesAsync(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(Days), ct);
 
         protected override IReadOnlyList<DeadlineRow> ToRows(IReadOnlyList<HubDeadline> items)
-            => DeadlineRow.FromUpcoming(items).Take(MaxDeadlines).ToList();
+            => _rowFactory.CreateUpcoming(items).Take(MaxDeadlines).ToList();
 
         protected override async Task<Notice?> LoadCoreAsync(CancellationToken ct)
         {

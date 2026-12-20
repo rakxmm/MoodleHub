@@ -22,7 +22,6 @@ namespace MoodleHub.Desktop
             services.AddSingleton<ReleaseClient>();
             services.AddSingleton(x => ActivatorUtilities.CreateInstance<UpdateService>(x, Path.Combine(dataDirectory, "update")));
 
-            services.AddSingleton<ContentItemFactory>();
             services.AddSingleton<CourseCatalog>();
             services.AddSingleton<SettingsViewModelFactory>();
             services.AddSingleton<ShellViewModel>();

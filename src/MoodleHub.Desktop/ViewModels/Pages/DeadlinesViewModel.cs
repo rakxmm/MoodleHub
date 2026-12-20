@@ -8,10 +8,12 @@ namespace MoodleHub.Desktop.ViewModels
         private const int Days = 365;
 
         private readonly MoodleHubService _hub;
+        private readonly DeadlineRowFactory _rowFactory;
 
-        public DeadlinesViewModel(MoodleHubService hub)
+        public DeadlinesViewModel(MoodleHubService hub, DeadlineRowFactory rowFactory)
         {
             _hub = hub;
+            _rowFactory = rowFactory;
         }
 
         public override string Title => Strings.Current.Deadlines;
@@ -22,7 +24,7 @@ namespace MoodleHub.Desktop.ViewModels
             => await _hub.GetDeadlinesAsync(DateTimeOffset.Now, DateTimeOffset.Now.AddDays(Days), ct);
 
         protected override IReadOnlyList<RowGroup<DeadlineRow>> ToRows(IReadOnlyList<HubDeadline> items)
-            => DeadlineRow.FromUpcoming(items)
+            => _rowFactory.CreateUpcoming(items)
                 .GroupBy(x => GetGroupTitle(x.DaysLeft))
                 .Select(x => new RowGroup<DeadlineRow>(x.Key, x.ToList()))
                 .ToList();

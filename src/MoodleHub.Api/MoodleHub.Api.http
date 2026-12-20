@@ -1,6 +1,7 @@
 @host = http://localhost:5180
 @instance = uniza
 @courseId = 1
+@assignmentId = 1
 
 ### Configured instances and login status
 GET {{host}}/instances
@@ -40,6 +41,31 @@ GET {{host}}/instances/{{instance}}/courses/{{courseId}}/grades
 
 ### Assignments of one course
 GET {{host}}/instances/{{instance}}/courses/{{courseId}}/assignments
+
+### Discussions of a forum; the id is "instance" of the forum module in the course contents
+GET {{host}}/instances/{{instance}}/forums/1/discussions
+
+### Posts of a discussion
+GET {{host}}/instances/{{instance}}/discussions/1/posts
+
+### Reply to a post. Everybody in the forum can read it!
+POST {{host}}/instances/{{instance}}/posts/1/replies
+Content-Type: application/json
+
+{
+  "subject": "Re: Exam",
+  "message": "Thank you."
+}
+
+### Submit a file to an assignment. It replaces the files submitted before and may be final!
+PUT {{host}}/instances/{{instance}}/courses/{{courseId}}/assignments/{{assignmentId}}/submission
+Content-Type: multipart/form-data; boundary=file
+
+--file
+Content-Disposition: form-data; name="files"; filename="solution.txt"
+
+My solution
+--file--
 
 ### Download a file; url is a URL-encoded fileurl from the course contents
 GET {{host}}/instances/{{instance}}/file?url=https%3A%2F%2Fmoodle.uniza.sk%2Fwebservice%2Fpluginfile.php%2F1%2Fmod_resource%2Fcontent%2F0%2Ffile.pdf

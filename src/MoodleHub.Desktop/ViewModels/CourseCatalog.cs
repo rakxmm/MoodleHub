@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using MoodleHub.Core.Hub;
+using MoodleHub.Desktop.Languages;
 using MoodleHub.Desktop.Services;
 
 namespace MoodleHub.Desktop.ViewModels
@@ -20,6 +21,10 @@ namespace MoodleHub.Desktop.ViewModels
 
         public CourseLink? Find(string instance, long id)
             => Courses.FirstOrDefault(x => x.Instance == instance && x.Id == id);
+
+        /// <summary>Something may belong to an old course that is no longer in the list.</summary>
+        public CourseLink FindOrCreate(string instance, long id, string? name)
+            => Find(instance, id) ?? new CourseLink(instance, id, name ?? Strings.Current.UnknownCourse(id));
 
         public void Select(CourseLink? course)
         {

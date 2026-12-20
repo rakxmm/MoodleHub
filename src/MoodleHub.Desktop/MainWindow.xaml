@@ -49,6 +49,7 @@
                     </Button>
                 </Grid>
 
+                <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Caption}" FontSize="11.5" Text="{Binding Version}" Margin="10,6,0,0" />
                 <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
                     <Button DockPanel.Dock="Right" Style="{StaticResource PlainButton}" Padding="10,8" Command="{Binding ToggleThemeCommand}"
                             ToolTip="{Binding ThemeHint}" AutomationProperties.Name="{Binding ThemeHint}">

@@ -14,16 +14,16 @@ namespace MoodleHub.Desktop.ViewModels
         [ObservableProperty]
         private int _tabIndex;
 
-        public CourseViewModel(MoodleHubService hub, ContentItemFactory itemFactory, CourseLink course)
+        public CourseViewModel(MoodleHubService hub, ContentItemFactory itemFactory, CourseLink course, INavigator navigator)
         {
             Course = course;
             Contents = new CourseContents(hub, itemFactory, course);
-            Assignments = new CourseAssignments(hub, course);
+            Assignments = new CourseAssignments(hub, course, navigator);
             Grades = new CourseGrades(hub, course);
             _parts = [Contents, Assignments, Grades];
         }
 
-        public CourseLink Course { get; }
+        public override CourseLink Course { get; }
 
         public CourseContents Contents { get; }
 

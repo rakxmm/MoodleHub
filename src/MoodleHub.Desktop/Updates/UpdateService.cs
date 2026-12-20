@@ -44,7 +44,7 @@ namespace MoodleHub.Desktop.Updates
         public static string AssetName
             => $"MoodleHub-windows-{RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()}.zip";
 
-        public Version CurrentVersion => _app.Version;
+        public string VersionText => _app.VersionText;
 
         /// <summary>Where the downloaded program waits.</summary>
         public string ProgramPath { get; }

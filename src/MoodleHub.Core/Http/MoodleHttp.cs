@@ -15,20 +15,25 @@ namespace MoodleHub.Core.Http
             _httpClientFactory = httpClientFactory;
         }
 
-        public async Task<JsonDocument> GetJsonAsync(string instance, HttpRequestMessage request, CancellationToken ct)
+        /// <param name="timeout">Null for the timeout from the settings.</param>
+        public async Task<JsonDocument> GetJsonAsync(
+            string instance, HttpRequestMessage request, CancellationToken ct, TimeSpan? timeout = null)
         {
-            using var response = await SendAsync(instance, request, HttpCompletionOption.ResponseContentRead, ct);
+            using var response = await SendAsync(instance, request, HttpCompletionOption.ResponseContentRead, ct, timeout);
             await using var body = await response.Content.ReadAsStreamAsync(ct);
             return await ParseAsync(instance, body, ct);
         }
 
         public async Task<HttpResponseMessage> SendAsync(
-            string instance, HttpRequestMessage request, HttpCompletionOption completion, CancellationToken ct)
+            string instance, HttpRequestMessage request, HttpCompletionOption completion, CancellationToken ct, TimeSpan? timeout = null)
         {
+            var client = _httpClientFactory.CreateClient(ClientName);
+            client.Timeout = timeout ?? client.Timeout;
+
             HttpResponseMessage response;
             try
             {
-                response = await _httpClientFactory.CreateClient(ClientName).SendAsync(request, completion, ct);
+                response = await client.SendAsync(request, completion, ct);
             }
             catch (HttpRequestException e) when (e.HttpRequestError == HttpRequestError.SecureConnectionError)
             {

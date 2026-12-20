@@ -5,18 +5,9 @@ using MoodleHub.Core.Models;
 
 namespace MoodleHub.Desktop.Services
 {
-    /// <summary>Saves course files to one folder per course and opens them. Never overwrites a file.</summary>
+    /// <summary>Saves course files to one folder and opens them. Never overwrites a file.</summary>
     public class FileOpener
     {
-        // Anything else (programs, scripts, HTML, macro documents) is only shown in its folder
-        private static readonly string[] OpenableExtensions =
-        [
-            ".pdf", ".txt", ".md", ".csv", ".rtf",
-            ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx", ".odt", ".ods", ".odp",
-            ".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp",
-            ".mp3", ".wav", ".mp4", ".mkv", ".avi", ".zip",
-        ];
-
         private readonly MoodleHubService _hub;
         private readonly string _downloadDirectory;
 
@@ -26,15 +17,15 @@ namespace MoodleHub.Desktop.Services
             _downloadDirectory = downloadDirectory;
         }
 
-        public async Task OpenAsync(string instance, string courseName, ModuleContent file)
+        public async Task OpenAsync(string instance, ModuleContent file)
         {
-            var directory = Path.Combine(_downloadDirectory, FileNames.MakeSafe(courseName));
-            var target = FindTarget(directory, file);
+            var target = FindTarget(_downloadDirectory, file);
 
             if (!target.Exists)
                 await DownloadAsync(instance, file, target.FullName);
 
-            if (OpenableExtensions.Contains(target.Extension.ToLowerInvariant()))
+            // Anything else is only shown in its folder
+            if (FileNames.IsDocument(target.Name))
                 Process.Start(new ProcessStartInfo(target.FullName) { UseShellExecute = true });
             else
                 Process.Start("explorer.exe", $"/select,\"{target.FullName}\"");
@@ -56,7 +47,8 @@ namespace MoodleHub.Desktop.Services
 
         private static bool IsCurrent(FileInfo copy, ModuleContent file)
         {
-            var sameSize = file.FileSize == 0 || copy.Length == file.FileSize;
+            // Without a known size it could be somebody else's file with the same name
+            var sameSize = copy.Length == file.FileSize;
             var notOlder = file.TimeModified == null || copy.LastWriteTimeUtc >= file.TimeModified.Value.UtcDateTime;
             return sameSize && notOlder;
         }
@@ -65,7 +57,7 @@ namespace MoodleHub.Desktop.Services
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 
-            var unfinished = path + ".part";
+            var unfinished = path + ".moodlehub";
             using (var download = await _hub.DownloadAsync(instance, file.FileUrl!))
             await using (var target = File.Create(unfinished))
                 await download.Content.CopyToAsync(target);

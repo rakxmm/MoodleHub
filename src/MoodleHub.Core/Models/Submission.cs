@@ -7,5 +7,6 @@ namespace MoodleHub.Core.Models
         public string? Status { get; init; }
         public DateTimeOffset? TimeCreated { get; init; }
         public DateTimeOffset? TimeModified { get; init; }
+        public IReadOnlyList<SubmissionPlugin> Plugins { get; init; } = [];
     }
 }

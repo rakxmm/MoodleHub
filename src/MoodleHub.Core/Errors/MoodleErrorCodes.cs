@@ -10,6 +10,7 @@ namespace MoodleHub.Core.Errors
         public const string Redirect = "redirect";
         public const string InvalidResponse = "invalidresponse";
         public const string HttpError = "httperror";
+        public const string AssignmentMissing = "assignmentmissing";
         public const string Unexpected = "unexpected";
     }
 }

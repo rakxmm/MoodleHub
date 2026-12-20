@@ -30,10 +30,7 @@ namespace MoodleHub.Desktop.ViewModels
 
         private GradeRow ToRow(HubGrade grade)
         {
-            // A grade may belong to an old course that is no longer in the list
-            var course = _catalog.Find(grade.Instance, grade.CourseId)
-                ?? new CourseLink(grade.Instance, grade.CourseId, grade.CourseName ?? Strings.Current.UnknownCourse(grade.CourseId));
-
+            var course = _catalog.FindOrCreate(grade.Instance, grade.CourseId, grade.CourseName);
             return new GradeRow(
                 course.Name,
                 course.Color,

@@ -10,6 +10,8 @@ namespace MoodleHub.Core.Http
     {
         private const int EventPageSize = 50; // Moodle's own maximum
         private const int MaxEventPages = 100;
+        private const int DiscussionPageSize = 100;
+        private const int MaxDiscussionPages = 20;
 
         private CachedSiteInfo? _siteInfo;
 
@@ -88,8 +90,92 @@ namespace MoodleHub.Core.Http
             return response.Courses.SelectMany(x => x.Assignments).ToList();
         }
 
+        public async Task<Assignment> GetAssignmentAsync(long courseId, long assignmentId, CancellationToken ct = default)
+        {
+            var assignments = await GetAssignmentsAsync(courseId, ct);
+            return assignments.FirstOrDefault(x => x.Id == assignmentId)
+                ?? throw new MoodleException(Name, MoodleErrorCodes.AssignmentMissing, "The assignment does not exist or is hidden.");
+        }
+
         public async Task<SubmissionStatus> GetSubmissionStatusAsync(long assignmentId, CancellationToken ct = default)
             => await CallAsync<SubmissionStatus>("mod_assign_get_submission_status", new() { ["assignid"] = assignmentId }, ct);
+
+        /// <summary>Replaces everything in the submission. Without drafts this already submits it.</summary>
+        /// <param name="content">Values for the submission types, e.g. files_filemanager.</param>
+        public async Task SaveSubmissionAsync(
+            long assignmentId, IReadOnlyDictionary<string, object?> content, CancellationToken ct = default)
+        {
+            var warnings = await CallAsync<List<Warning>>("mod_assign_save_submission", new()
+            {
+                ["assignmentid"] = assignmentId,
+                ["plugindata"] = content,
+            }, ct);
+            ThrowIfAny(warnings);
+        }
+
+        /// <summary>Turns a draft into a final submission, the student cannot take it back.</summary>
+        public async Task SubmitForGradingAsync(long assignmentId, bool acceptStatement, CancellationToken ct = default)
+        {
+            var warnings = await CallAsync<List<Warning>>("mod_assign_submit_for_grading", new()
+            {
+                ["assignmentid"] = assignmentId,
+                ["acceptsubmissionstatement"] = acceptStatement,
+            }, ct);
+            ThrowIfAny(warnings);
+        }
+
+        /// <summary>All discussions of a forum, the pinned and the latest ones first.</summary>
+        public async Task<IReadOnlyList<ForumDiscussion>> GetDiscussionsAsync(long forumId, CancellationToken ct = default)
+        {
+            var discussions = new List<ForumDiscussion>();
+            for (var page = 0; page < MaxDiscussionPages; page++)
+            {
+                var response = await CallAsync<DiscussionsResponse>("mod_forum_get_forum_discussions", new()
+                {
+                    ["forumid"] = forumId,
+                    ["page"] = page,
+                    ["perpage"] = DiscussionPageSize,
+                }, ct);
+                discussions.AddRange(response.Discussions);
+
+                if (response.Discussions.Count < DiscussionPageSize)
+                    break;
+            }
+
+            // Somebody may write while the pages are read, which moves a discussion to the next page
+            return discussions.DistinctBy(x => x.Id).ToList();
+        }
+
+        /// <summary>All posts of a discussion, the oldest first.</summary>
+        public async Task<IReadOnlyList<ForumPost>> GetPostsAsync(long discussionId, CancellationToken ct = default)
+        {
+            var response = await CallAsync<PostsResponse>("mod_forum_get_discussion_posts", new()
+            {
+                ["discussionid"] = discussionId,
+                ["sortby"] = "created",
+                ["sortdirection"] = "ASC",
+            }, ct);
+
+            return response.Posts.Select(x => x with { Attachments = x.Attachments.Select(ToDownloadable).ToList() }).ToList();
+        }
+
+        /// <summary>Publishes a reply to a post.</summary>
+        public async Task AddReplyAsync(long postId, string subject, string html, CancellationToken ct = default)
+        {
+            var response = await CallAsync<ReplyResponse>("mod_forum_add_discussion_post", new()
+            {
+                ["postid"] = postId,
+                ["subject"] = subject,
+                ["message"] = html,
+            }, ct);
+
+            // Warnings come also with a published reply, e.g. about its attachments
+            if (response.PostId == 0)
+            {
+                ThrowIfAny(response.Warnings);
+                throw MoodleHttp.InvalidResponse(Name);
+            }
+        }
 
         public async Task<IReadOnlyList<CourseGrade>> GetCourseGradesAsync(CancellationToken ct = default)
         {
@@ -108,6 +194,17 @@ namespace MoodleHub.Core.Http
             return response.UserGrades.SelectMany(x => x.GradeItems).ToList();
         }
 
+        private MoodleFileInfo ToDownloadable(MoodleFileInfo file)
+            => file with { FileUrl = file.FileUrl ?? MoodleFileUrl.FromBrowserUrl(Instance, file.Url) };
+
+        // A refused submission is reported as a warning, not as an exception
+        private void ThrowIfAny(IReadOnlyList<Warning> warnings)
+        {
+            var warning = warnings.FirstOrDefault();
+            if (warning != null)
+                throw new MoodleException(Name, warning.WarningCode, $"{warning.Message} {warning.Item}".Trim());
+        }
+
         private record CachedSiteInfo(string Token, SiteInfo Info);
 
         private record AssignmentsResponse
@@ -123,8 +220,25 @@ namespace MoodleHub.Core.Http
 
         private record Warning
         {
+            public string? Item { get; init; }
             public string WarningCode { get; init; } = MoodleErrorCodes.Unexpected;
-            public string Message { get; init; } = "The course is not accessible.";
+            public string Message { get; init; } = "Moodle refused it without a reason.";
+        }
+
+        private record DiscussionsResponse
+        {
+            public IReadOnlyList<ForumDiscussion> Discussions { get; init; } = [];
+        }
+
+        private record PostsResponse
+        {
+            public IReadOnlyList<ForumPost> Posts { get; init; } = [];
+        }
+
+        private record ReplyResponse
+        {
+            public long PostId { get; init; }
+            public IReadOnlyList<Warning> Warnings { get; init; } = [];
         }
 
         private record CourseGradesResponse

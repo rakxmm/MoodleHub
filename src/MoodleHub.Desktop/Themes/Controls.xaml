@@ -226,9 +226,9 @@
         <Border x:Name="Back" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8">
             <Grid>
                 <TextBlock x:Name="Hint" Text="{TemplateBinding Tag}" Foreground="{DynamicResource SecondaryBrush}" Margin="{TemplateBinding Padding}"
-                           Padding="2,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False" Visibility="Collapsed" />
+                           Padding="2,0,0,0" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" IsHitTestVisible="False" Visibility="Collapsed" />
                 <!-- WPF itself hands the Padding over to this element. -->
-                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" />
+                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
             </Grid>
         </Border>
         <ControlTemplate.Triggers>
@@ -248,6 +248,7 @@
         <Setter Property="PasswordBox.CaretBrush" Value="{DynamicResource LabelBrush}" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Padding" Value="9,7" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Template" Value="{StaticResource FieldTemplate}" />
     </Style>
 

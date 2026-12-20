@@ -21,6 +21,7 @@ namespace MoodleHub.Desktop.Tests
 
         private readonly MoodleHubService _hub;
         private readonly FakeHandler _handler;
+        private readonly FakeNavigator _navigator = new();
 
         public BackgroundUpdateTests()
         {
@@ -56,8 +57,9 @@ namespace MoodleHub.Desktop.Tests
         private CourseViewModel Course()
             => new CourseViewModel(
                 _hub,
-                new ContentItemFactory(new FileOpener(_hub, Path.GetTempPath())),
-                new CourseLink("a", 5, "Algoritmy"));
+                new ContentItemFactory(new FileOpener(_hub, Path.GetTempPath()), _navigator),
+                new CourseLink("a", 5, "Algoritmy"),
+                _navigator);
 
         private int ContentRequests => _handler.Requests.Count(r => r.Function == "core_course_get_contents");
 
@@ -117,7 +119,7 @@ namespace MoodleHub.Desktop.Tests
         [Fact]
         public async Task Deadlines_of_an_instance_that_does_not_answer_are_kept()
         {
-            var page = new DeadlinesViewModel(_hub);
+            var page = new DeadlinesViewModel(_hub, new DeadlineRowFactory(new CourseCatalog(_hub), _navigator));
             await page.LoadAsync();
             _downB = true;
 

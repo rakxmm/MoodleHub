@@ -23,6 +23,7 @@ namespace MoodleHub.Api
                 MoodleAccessDeniedException => Create(StatusCodes.Status403Forbidden, "Access denied by Moodle", exception),
                 MoodleException => Create(StatusCodes.Status502BadGateway, "Moodle error", exception),
                 UnknownMoodleInstanceException => Create(StatusCodes.Status404NotFound, "Unknown instance", exception),
+                SubmissionRejectedException => Create(StatusCodes.Status400BadRequest, "Submission refused", exception),
                 MoodleFileUrlException => Create(StatusCodes.Status400BadRequest, "URL refused", exception),
                 BadHttpRequestException badRequest => Create(badRequest.StatusCode, "Bad request", exception),
                 _ => null,

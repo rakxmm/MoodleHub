@@ -10,7 +10,9 @@ Made for students of the University of Žilina, works with any Moodle that allow
 - **Next deadlines first**, from all Moodle sites together, sorted by time
 - **All courses** with their contents, assignments and grades
 - **Search** in the names of materials and files of all courses at once
-- **Opens files with one click** and keeps them sorted in `Downloads/MoodleHub`
+- **Forums and announcements** with their discussions and attachments, and you can reply
+- **Submits files to assignments**, after you confirm what is going to be sent
+- **Opens files with one click** and saves them to `Downloads`
 - **Instant pages:** shows what it already knows and updates it in the background
 - **Light and dark mode, Slovak and English**
 - **Updates itself** from the releases on GitHub

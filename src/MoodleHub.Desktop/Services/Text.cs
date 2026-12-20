@@ -20,6 +20,17 @@ namespace MoodleHub.Desktop.Services
             return Regex.Replace(WebUtility.HtmlDecode(text), @"\s+", " ").Trim();
         }
 
+        /// <summary>Longer text, every block of the HTML on its own line.</summary>
+        public static string Paragraphs(string? html)
+        {
+            var text = Regex.Replace(html ?? "", @"\s+", " ");
+            text = Regex.Replace(text, @"<li\b[^>]*>", "\n• ", RegexOptions.IgnoreCase);
+            text = Regex.Replace(text, BlockTags, "\n", RegexOptions.IgnoreCase);
+
+            var lines = text.Split('\n').Select(FromHtml).Where(x => x != "" && x != "•");
+            return string.Join('\n', lines);
+        }
+
         public static string TimeLeft(DateTimeOffset due, DateTimeOffset now)
         {
             var left = due - now;

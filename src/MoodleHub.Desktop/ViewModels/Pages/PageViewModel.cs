@@ -24,6 +24,9 @@ namespace MoodleHub.Desktop.ViewModels
 
         public abstract string Title { get; }
 
+        /// <summary>The course to highlight in the sidebar.</summary>
+        public virtual CourseLink? Course => null;
+
         /// <summary>Where the user was on the page, kept by the window.</summary>
         public double ScrollOffset { get; set; }
 

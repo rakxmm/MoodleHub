@@ -8,6 +8,7 @@ namespace MoodleHub.Core.Hub
         long? CourseId,
         string? CourseName,
         string? ModuleName,
+        long ActivityId,
         string? Action,
         string? Url) : IHubItem;
 }

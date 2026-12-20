@@ -12,5 +12,10 @@ namespace MoodleHub.Core.Models
         public DateTimeOffset? DueDate { get; init; }
         public DateTimeOffset? CutoffDate { get; init; }
         public IReadOnlyList<MoodleFileInfo> IntroAttachments { get; init; } = [];
+        public bool SubmissionDrafts { get; init; }
+        public bool TeamSubmission { get; init; }
+        public bool RequireSubmissionStatement { get; init; }
+        public string? SubmissionStatement { get; init; }
+        public IReadOnlyList<AssignmentConfig> Configs { get; init; } = [];
     }
 }

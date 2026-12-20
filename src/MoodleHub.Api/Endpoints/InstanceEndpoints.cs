@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using MoodleHub.Core.Hub;
 using MoodleHub.Core.Models;
 
@@ -52,6 +53,47 @@ namespace MoodleHub.Api.Endpoints
             course.MapGet("/assignments", (string name, long id, MoodleHubService hub, CancellationToken ct) =>
                     hub.GetAssignmentsAsync(name, id, ct))
                 .WithSummary("Assignments of a course with submission status");
+
+            // PUT is also the protection against other websites: a browser asks first if a page may send it,
+            // and this API never agrees. A POST with files would be sent without asking.
+            course.MapPut("/assignments/{assignmentId:long}/submission", async (
+                    string name, long id, long assignmentId, IFormFileCollection files, [FromForm] bool? acceptStatement,
+                    MoodleHubService hub, CancellationToken ct) =>
+                {
+                    var submitted = files.Select(x => new SubmissionFile(Path.GetFileName(x.FileName), x.Length, x.OpenReadStream)).ToList();
+                    await hub.SubmitFilesAsync(name, id, assignmentId, submitted, acceptStatement == true, ct);
+                    return TypedResults.NoContent();
+                })
+                .DisableAntiforgery()
+                .WithFormOptions(multipartBodyLengthLimit: long.MaxValue)
+                .WithMetadata(new DisableRequestSizeLimitAttribute())
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .WithSummary("Submit files to an assignment instead of those submitted before; it may not be possible to take it back");
+
+            instance.MapGet("/forums/{forumId:long}/discussions", (string name, long forumId, MoodleHubService hub, CancellationToken ct) =>
+                    hub.GetDiscussionsAsync(name, forumId, ct))
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .WithSummary("Discussions of a forum; forumId is the instance of the forum module in the course contents");
+
+            instance.MapGet("/discussions/{discussionId:long}/posts", (string name, long discussionId, MoodleHubService hub, CancellationToken ct) =>
+                    hub.GetPostsAsync(name, discussionId, ct))
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .WithSummary("Posts of a discussion");
+
+            // The JSON body also keeps other websites out, a browser asks first if a page may send it
+            instance.MapPost("/posts/{postId:long}/replies", async (
+                    string name, long postId, ReplyRequest reply, MoodleHubService hub, CancellationToken ct) =>
+                {
+                    if (string.IsNullOrWhiteSpace(reply.Subject) || string.IsNullOrWhiteSpace(reply.Message))
+                        return Results.Problem("Subject and message are required.", statusCode: StatusCodes.Status400BadRequest);
+
+                    await hub.ReplyAsync(name, postId, reply.Subject, reply.Message, ct);
+                    return Results.NoContent();
+                })
+                .Produces(StatusCodes.Status204NoContent)
+                .ProducesProblem(StatusCodes.Status400BadRequest)
+                .ProducesProblem(StatusCodes.Status401Unauthorized)
+                .WithSummary("Publish a reply to a post, the message is plain text");
 
             instance.MapGet("/file", async (string name, string url, MoodleHubService hub, HttpContext http, CancellationToken ct) =>
                 {

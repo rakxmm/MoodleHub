@@ -7,7 +7,7 @@ namespace MoodleHub.Desktop.Services
     {
         private static Guid _downloadsId = new("374DE290-123F-4565-9164-39C4925E467B");
 
-        /// <param name="configured">Null or empty for MoodleHub in the user's Downloads.</param>
+        /// <param name="configured">Null or empty for the user's Downloads.</param>
         public static string Resolve(string? configured)
         {
             if (!string.IsNullOrEmpty(configured))
@@ -15,8 +15,7 @@ namespace MoodleHub.Desktop.Services
 
             // The user may have moved Downloads somewhere else, only Windows knows where
             SHGetKnownFolderPath(ref _downloadsId, 0, 0, out var downloads);
-            downloads ??= Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
-            return Path.Combine(downloads, "MoodleHub");
+            return downloads ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads");
         }
 
         [DllImport("shell32.dll", CharSet = CharSet.Unicode)]

@@ -15,8 +15,9 @@ namespace MoodleHub.Desktop.Services
                 MoodleInvalidTokenException e => For(new HubError(e.Instance, e.ErrorCode, e.Message, LoginRequired: true)),
                 MoodleException e => For(new HubError(e.Instance, e.ErrorCode, e.Message, LoginRequired: false)),
                 InstanceRejectedException e => For(e),
+                SubmissionRejectedException e => For(e),
                 MoodleFileUrlException => Strings.Current.FileNotInMoodle,
-                IOException or UnauthorizedAccessException => Strings.Current.FileNotSaved(exception.Message),
+                IOException or UnauthorizedAccessException => Strings.Current.FileProblem(exception.Message),
                 _ => Strings.Current.UnknownError(exception.Message),
             };
 
@@ -33,6 +34,7 @@ namespace MoodleHub.Desktop.Services
                 MoodleErrorCodes.Unreachable => Strings.Current.Unreachable(error.Instance),
                 MoodleErrorCodes.InsecureConnection => Strings.Current.InsecureConnection(error.Instance),
                 MoodleErrorCodes.Redirect => Strings.Current.Redirected(error.Instance),
+                MoodleErrorCodes.AssignmentMissing => Strings.Current.AssignmentMissing,
                 MoodleErrorCodes.Timeout => Strings.Current.TimedOut(error.Instance),
                 MoodleErrorCodes.HttpError or MoodleErrorCodes.InvalidResponse or MoodleErrorCodes.Unexpected
                     => Strings.Current.MoodleFailed(error.Instance),
@@ -40,6 +42,18 @@ namespace MoodleHub.Desktop.Services
                 _ => Text.FromHtml(error.Message),
             };
         }
+
+        private static string For(SubmissionRejectedException exception)
+            => exception.Reason switch
+            {
+                SubmissionRejection.NotPossible => Strings.Current.SubmissionNotPossible,
+                SubmissionRejection.TooManyFiles => Strings.Current.TooManyFiles(exception.Detail),
+                SubmissionRejection.FileTooBig => Strings.Current.FileTooBig(exception.Detail),
+                SubmissionRejection.WrongFileType => Strings.Current.WrongFileType(exception.Detail),
+                SubmissionRejection.StatementNotAccepted => Strings.Current.StatementNotAccepted,
+                SubmissionRejection.FilesMissing => Strings.Current.FilesMissing(exception.Detail),
+                _ => exception.Message,
+            };
 
         private static string For(InstanceRejectedException exception)
             => exception.Reason switch

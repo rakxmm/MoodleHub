@@ -10,7 +10,7 @@ namespace MoodleHub.Desktop.ViewModels
     {
         private const double UrgentDays = 2;
 
-        public DeadlineRow(HubDeadline deadline, DateTimeOffset now)
+        public DeadlineRow(HubDeadline deadline, DateTimeOffset now, Action open)
         {
             Day = deadline.Due.LocalDateTime.Day.ToString(Strings.Current.Culture);
             Month = deadline.Due.LocalDateTime.ToString("MMM", Strings.Current.Culture).TrimEnd('.');
@@ -18,7 +18,7 @@ namespace MoodleHub.Desktop.ViewModels
             Detail = Text.Join(deadline.CourseName, Text.DateAndTime(deadline.Due));
             TimeLeft = Text.TimeLeft(deadline.Due, now);
             DaysLeft = (deadline.Due - now).TotalDays;
-            OpenCommand = new RelayCommand(() => Browser.Open(deadline.Url));
+            OpenCommand = new RelayCommand(open);
         }
 
         public string Day { get; }
@@ -39,12 +39,5 @@ namespace MoodleHub.Desktop.ViewModels
 
         [JsonIgnore]
         public IRelayCommand OpenCommand { get; }
-
-        /// <summary>Sorted, and without items that have passed since they were loaded.</summary>
-        public static IEnumerable<DeadlineRow> FromUpcoming(IEnumerable<HubDeadline> deadlines)
-        {
-            var now = DateTimeOffset.Now;
-            return deadlines.Where(x => x.Due >= now).OrderBy(x => x.Due).Select(x => new DeadlineRow(x, now));
-        }
     }
 }

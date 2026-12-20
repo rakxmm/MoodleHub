@@ -76,6 +76,31 @@ namespace MoodleHub.Core.Hub
             return await Task.WhenAll(assignments.Select(x => GetOverviewAsync(client, x, ct)));
         }
 
+        public async Task<IReadOnlyList<ForumDiscussion>> GetDiscussionsAsync(
+            string instance, long forumId, CancellationToken ct = default)
+            => await _clientFactory.Get(instance).GetDiscussionsAsync(forumId, ct);
+
+        public async Task<IReadOnlyList<ForumPost>> GetPostsAsync(
+            string instance, long discussionId, CancellationToken ct = default)
+            => await _clientFactory.Get(instance).GetPostsAsync(discussionId, ct);
+
+        /// <summary>Publishes a reply, everybody in the forum can read it.</summary>
+        /// <param name="message">Plain text.</param>
+        public async Task ReplyAsync(string instance, long postId, string subject, string message, CancellationToken ct = default)
+            => await _clientFactory.Get(instance).AddReplyAsync(postId, subject, HtmlText.Encode(message), ct);
+
+        public async Task<AssignmentOverview> GetAssignmentAsync(
+            string instance, long courseId, long assignmentId, CancellationToken ct = default)
+        {
+            var client = _clientFactory.Get(instance);
+            return await GetOverviewAsync(client, await client.GetAssignmentAsync(courseId, assignmentId, ct), ct);
+        }
+
+        /// <summary>Submits the files instead of those submitted before. The user must have confirmed it.</summary>
+        public async Task SubmitFilesAsync(
+            string instance, long courseId, long assignmentId, IReadOnlyList<SubmissionFile> files, bool acceptStatement, CancellationToken ct = default)
+            => await new SubmissionSender(_clientFactory.Get(instance)).SendAsync(courseId, assignmentId, files, acceptStatement, ct);
+
         public async Task<MoodleFile> DownloadAsync(string instance, string fileUrl, CancellationToken ct = default)
             => await _clientFactory.Get(instance).DownloadAsync(fileUrl, ct);
 
@@ -129,6 +154,7 @@ namespace MoodleHub.Core.Hub
                 calendarEvent.Course?.Id,
                 HtmlText.Decode(calendarEvent.Course?.FullName ?? ""),
                 calendarEvent.ModuleName,
+                calendarEvent.Instance,
                 calendarEvent.Action?.Name,
                 calendarEvent.Action?.Url ?? calendarEvent.Url);
     }
