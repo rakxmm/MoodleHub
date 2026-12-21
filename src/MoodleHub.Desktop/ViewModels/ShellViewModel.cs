@@ -213,7 +213,9 @@ namespace MoodleHub.Desktop.ViewModels
             OnPropertyChanged(nameof(ThemeHint));
             OnPropertyChanged(nameof(Version));
             ResetPages();
-            Settings = CreateSettings();
+
+            // The settings stay: their language switch is still bound to them, a new page would leave it bound to the old one
+            Settings = new NavItem(Settings.Glyph, Settings.Page);
             Open(Settings);
             await Overview.LoadAsync();
             await PreloadCoursesAsync();

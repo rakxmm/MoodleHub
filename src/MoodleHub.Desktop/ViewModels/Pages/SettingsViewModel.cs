@@ -29,6 +29,7 @@ namespace MoodleHub.Desktop.ViewModels
             Updates = updates;
             NewAccount = new NewAccountViewModel(accountService, accountsChanged);
             themeService.Changed += () => OnPropertyChanged(nameof(ThemeIndex));
+            languageService.Changed += OnLanguageChanged;
         }
 
         public override string Title => Strings.Current.Settings;
@@ -69,6 +70,13 @@ namespace MoodleHub.Desktop.ViewModels
                 Accounts = accounts;
 
             return null;
+        }
+
+        // The accounts get their texts again when the page is loaded
+        private void OnLanguageChanged()
+        {
+            OnPropertyChanged(nameof(Title));
+            Updates.Translate();
         }
 
         private AccountViewModel GetAccount(InstanceStatus status)

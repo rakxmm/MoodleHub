@@ -24,6 +24,12 @@ namespace MoodleHub.Desktop.ViewModels
             ? Strings.Current.UpdatesExplained
             : Strings.Current.UpdateReady(_updateService.ReadyVersion.ToString());
 
+        public void Translate()
+        {
+            OnPropertyChanged(nameof(Version));
+            OnPropertyChanged(nameof(Status));
+        }
+
         /// <summary>Index in the Zapnuté / Vypnuté switch.</summary>
         public int SwitchIndex
         {
